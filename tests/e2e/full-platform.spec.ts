@@ -484,7 +484,12 @@ test.describe('visual, responsive and accessibility', () => {
         await page.evaluate(() => {
           document.documentElement.style.fontSize = '200%';
         });
-        await page.screenshot({ path: `${VISUAL_DIR}/${size}-text200-${target.name}.png`, fullPage: true });
+        const height = await page.evaluate(() => document.documentElement.scrollHeight);
+        // WebKit rejects fullPage PNG captures taller than 32,767 px (e.g., 41-card Explore at 360px 200%).
+        await page.screenshot({
+          path: `${VISUAL_DIR}/${size}-text200-${target.name}.png`,
+          fullPage: height <= 30_000,
+        });
         await expectNoHorizontalOverflow(page, `${size} 200% ${target.name}`);
       }
     }
