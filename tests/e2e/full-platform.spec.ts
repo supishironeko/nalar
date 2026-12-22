@@ -430,6 +430,23 @@ async function visit(page: Page, target: (typeof PAGES)[number]) {
   }
 }
 
+async function captureScreenshot(page: Page, path: string): Promise<void> {
+  const physicalHeight = await page.evaluate(
+    () => Math.max(document.documentElement.scrollHeight, document.body.scrollHeight) * (window.devicePixelRatio || 1),
+  );
+  // WebKit caps PNG screenshot dimensions at 32,767 physical pixels (e.g., 41-card Explore on HiDPI 200% text).
+  const fullPage = physicalHeight <= 28_000;
+  try {
+    await page.screenshot({ path, fullPage });
+  } catch (err) {
+    if (fullPage && err instanceof Error && /32767/.test(err.message)) {
+      await page.screenshot({ path, fullPage: false });
+      return;
+    }
+    throw err;
+  }
+}
+
 test.describe('visual, responsive and accessibility', () => {
   test.beforeAll(() => mkdirSync(VISUAL_DIR, { recursive: true }));
 
@@ -441,7 +458,7 @@ test.describe('visual, responsive and accessibility', () => {
       const axe: string[] = [];
       for (const target of PAGES) {
         await visit(page, target);
-        await page.screenshot({ path: `${VISUAL_DIR}/${size}-${target.name}.png`, fullPage: true });
+        await captureScreenshot(page, `${VISUAL_DIR}/${size}-${target.name}.png`);
         await expectNoHorizontalOverflow(page, `${size} ${target.name}`);
         axe.push(...(await seriousAxe(page)).map((v) => `${target.name}: ${v}`));
       }
@@ -461,7 +478,7 @@ test.describe('visual, responsive and accessibility', () => {
       await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
       for (const target of PAGES.slice(0, 4)) {
         await visit(page, target);
-        await page.screenshot({ path: `${VISUAL_DIR}/${size}-dark-${target.name}.png`, fullPage: true });
+        await captureScreenshot(page, `${VISUAL_DIR}/${size}-dark-${target.name}.png`);
         await expectNoHorizontalOverflow(page, `${size} dark ${target.name}`);
         axe.push(...(await seriousAxe(page)).map((v) => `dark ${size} ${target.name}: ${v}`));
       }
@@ -473,7 +490,7 @@ test.describe('visual, responsive and accessibility', () => {
         await page.goto(target.route);
         await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
         await expect(page.getByText(/^Loading /)).toHaveCount(0);
-        await page.screenshot({ path: `${VISUAL_DIR}/${size}-en-${target.name}.png`, fullPage: true });
+        await captureScreenshot(page, `${VISUAL_DIR}/${size}-en-${target.name}.png`);
         await expectNoHorizontalOverflow(page, `${size} en ${target.name}`);
         axe.push(...(await seriousAxe(page)).map((v) => `en ${size} ${target.name}: ${v}`));
       }
@@ -484,12 +501,7 @@ test.describe('visual, responsive and accessibility', () => {
         await page.evaluate(() => {
           document.documentElement.style.fontSize = '200%';
         });
-        const height = await page.evaluate(() => document.documentElement.scrollHeight);
-        // WebKit rejects fullPage PNG captures taller than 32,767 px (e.g., 41-card Explore at 360px 200%).
-        await page.screenshot({
-          path: `${VISUAL_DIR}/${size}-text200-${target.name}.png`,
-          fullPage: height <= 30_000,
-        });
+        await captureScreenshot(page, `${VISUAL_DIR}/${size}-text200-${target.name}.png`);
         await expectNoHorizontalOverflow(page, `${size} 200% ${target.name}`);
       }
     }
