@@ -1,9 +1,9 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type CSSProperties } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { ArrowRight, Check, RotateCcw } from 'lucide-react';
 import { DOMAIN_NAMES, LEARNING_PATHS, PATH_MESSAGES, type ModuleContent } from '@pahamin/contracts';
 import { CONTENT_LOADERS } from '@pahamin/content';
-import { available, catalog, meta, useLabels } from '../ui';
+import { available, catalog, meta, StatusChip, useLabels } from '../ui';
 import { useApp } from '../context/AppContext';
 
 function Filters({ short = false }: { short?: boolean }) {
@@ -73,7 +73,7 @@ function useMatches() {
 }
 export default function Explore() {
   const { t, locale } = useApp();
-  const { levels, status, statuses } = useLabels();
+  const { levels, status } = useLabels();
   const [params] = useSearchParams();
   const matches = useMatches();
   const query = (params.get('q') ?? '').toLowerCase().trim().split(/\s+/);
@@ -100,31 +100,35 @@ export default function Explore() {
     <>
       <h1>{t('Jelajahi modul', 'Explore modules')}</h1>
       <Filters />
-      <p aria-live="polite">
+      <p aria-live="polite" className="count num">
         {results.length} / {catalog.length} {t('modul', 'modules')}
       </p>
-      {results.map((m) => (
-        <article key={m.id} className="ruled row listing">
-          <span className="eyebrow">{m.id}</span>
-          <div className="grow">
+      <div className="cards enter">
+        {results.map((m) => (
+          <article key={m.id} className="card hoverable" data-domain={m.domain} data-spot>
+            <div className="row spread">
+              <span className="chip code">{m.id}</span>
+              {available(m.id) ? (
+                <StatusChip id={m.id} />
+              ) : (
+                <span className="chip">{t('Segera hadir', 'Coming soon')}</span>
+              )}
+            </div>
             <h2>{m.title[locale]}</h2>
             <small>
-              {DOMAIN_NAMES[m.domain][locale]} · {levels[m.difficulty]} · {t('Perkiraan', 'Estimate')} ~
+              {DOMAIN_NAMES[m.domain][locale]}
+              <br />
+              {levels[m.difficulty]} · {t('Perkiraan', 'Estimate')} ~
               {m.estimatedMinutes} {t('menit', 'min')}
             </small>
-          </div>
-          {available(m.id) ? (
-            <>
-              <span>{statuses[status(m.id)]}</span>
-              <Link className="row" to={'/lab/' + m.id}>
-                {t('Buka lab', 'Open lab')} <ArrowRight />
+            {available(m.id) && (
+              <Link className="row stretch foot" to={'/lab/' + m.id}>
+                {t('Buka lab', 'Open lab')} <span className="sr">{m.id}</span> <ArrowRight />
               </Link>
-            </>
-          ) : (
-            <small>{t('Segera hadir', 'Coming soon')}</small>
-          )}
-        </article>
-      ))}
+            )}
+          </article>
+        ))}
+      </div>
     </>
   );
 }
@@ -133,59 +137,66 @@ export function Paths() {
   const { status } = useLabels();
   return (
     <>
-      <h1>{t('Jalur belajar', 'Learning paths')}</h1>
-      <p>
-        {t(
-          'Prasyarat hanya saran. Mulai dari modul mana pun yang tersedia.',
-          'Prerequisites are suggestions. Start with any live module.',
-        )}
-      </p>
-      {LEARNING_PATHS.map((p) => {
-        const done = p.moduleIds.filter((id) => status(id) === 'completed').length;
-        const next = p.moduleIds.find((id) => available(id) && status(id) !== 'completed');
-        return (
-          <section className="ruled path" key={p.id}>
-            <div>
-              <div className="eyebrow">
-                {p.id} / {DOMAIN_NAMES[p.id][locale]}
+      <div className="pagehead">
+        <h1>{t('Jalur belajar', 'Learning paths')}</h1>
+        <p>
+          {t(
+            'Prasyarat hanya saran. Mulai dari modul mana pun yang tersedia.',
+            'Prerequisites are suggestions. Start with any live module.',
+          )}
+        </p>
+      </div>
+      <div className="paths enter">
+        {LEARNING_PATHS.map((p) => {
+          const done = p.moduleIds.filter((id) => status(id) === 'completed').length;
+          const next = p.moduleIds.find((id) => available(id) && status(id) !== 'completed');
+          return (
+            <section className="card path" data-domain={p.id} key={p.id}>
+              <div>
+                <div className="eyebrow">
+                  {p.id} / {DOMAIN_NAMES[p.id][locale]}
+                </div>
+                <h2>{PATH_MESSAGES[p.titleKey]![locale]}</h2>
+                <p>{PATH_MESSAGES[p.goalKey]![locale]}</p>
+                <p>
+                  {t('Prasyarat', 'Prerequisites')} ·{' '}
+                  {p.prerequisites.map((id) => DOMAIN_NAMES[id][locale]).join(', ') || '—'}
+                </p>
+                <p className="num">
+                  {done} / {p.moduleIds.length} {t('tuntas', 'completed')}
+                  <span className="meter" aria-hidden="true">
+                    <i style={{ '--p': done / p.moduleIds.length } as CSSProperties} />
+                  </span>
+                </p>
+                {next ? (
+                  <Link to={'/lab/' + next}>
+                    {t('Langkah berikutnya', 'Next step')} · {meta(next).title[locale]}
+                  </Link>
+                ) : (
+                  done < p.moduleIds.length && (
+                    <small>{t('Modul berikutnya segera hadir', 'More modules coming soon')}</small>
+                  )
+                )}
               </div>
-              <h2>{PATH_MESSAGES[p.titleKey]![locale]}</h2>
-              <p>{PATH_MESSAGES[p.goalKey]![locale]}</p>
-              <p>
-                {t('Prasyarat', 'Prerequisites')} ·{' '}
-                {p.prerequisites.map((id) => DOMAIN_NAMES[id][locale]).join(', ') || '—'}
-              </p>
-              <p>
-                {done} / {p.moduleIds.length} {t('tuntas', 'completed')}
-              </p>
-              {next ? (
-                <Link to={'/lab/' + next}>
-                  {t('Langkah berikutnya', 'Next step')} · {meta(next).title[locale]}
-                </Link>
-              ) : (
-                done < p.moduleIds.length && (
-                  <small>{t('Modul berikutnya segera hadir', 'More modules coming soon')}</small>
-                )
-              )}
-            </div>
-            <ol>
-              {p.moduleIds.map((id) => (
-                <li key={id}>
-                  {available(id) ? (
-                    <Link to={'/lab/' + id}>
-                      {meta(id).title[locale]} · {id} {status(id) === 'completed' && <Check />}
-                    </Link>
-                  ) : (
-                    <>
-                      {meta(id).title[locale]} <small>· {t('Segera hadir', 'Coming soon')}</small>
-                    </>
-                  )}
-                </li>
-              ))}
-            </ol>
-          </section>
-        );
-      })}
+              <ol className="route">
+                {p.moduleIds.map((id) => (
+                  <li key={id} className={status(id) === 'completed' ? 'done' : ''}>
+                    {available(id) ? (
+                      <Link to={'/lab/' + id}>
+                        {meta(id).title[locale]} · {id} {status(id) === 'completed' && <Check />}
+                      </Link>
+                    ) : (
+                      <>
+                        {meta(id).title[locale]} <small>· {t('Segera hadir', 'Coming soon')}</small>
+                      </>
+                    )}
+                  </li>
+                ))}
+              </ol>
+            </section>
+          );
+        })}
+      </div>
     </>
   );
 }
@@ -216,24 +227,27 @@ export function Challenges() {
       ) : !items.length ? (
         t('Tidak ada hasil', 'No results')
       ) : (
-        items.map(({ ch, id }) => (
-          <article className="ruled" key={ch.id}>
-            <div className="eyebrow">
-              {id} / {levels[ch.difficulty]}{' '}
-              {bundle.modules[id]?.passedChallengeIds.includes(ch.id) && (
-                <span className="pass">
-                  <Check />
-                  {t('Lulus', 'Passed')}
-                </span>
-              )}
-            </div>
-            <h2>{ch.title[locale]}</h2>
-            <p>{ch.mission[locale]}</p>
-            <Link to={'/lab/' + id + '?tab=challenges&challenge=' + ch.id}>
-              {t('Buka latihan', 'Open exercise')}
-            </Link>
-          </article>
-        ))
+        <div className="cards enter">
+          {items.map(({ ch, id }) => (
+            <article className="card hoverable" data-domain={meta(id).domain} data-spot key={ch.id}>
+              <div className="row spread">
+                <span className="chip code">{id}</span>
+                <span className="chip">{levels[ch.difficulty]}</span>
+                {bundle.modules[id]?.passedChallengeIds.includes(ch.id) && (
+                  <span className="pass">
+                    <Check />
+                    {t('Lulus', 'Passed')}
+                  </span>
+                )}
+              </div>
+              <h2>{ch.title[locale]}</h2>
+              <p>{ch.mission[locale]}</p>
+              <Link className="stretch foot" to={'/lab/' + id + '?tab=challenges&challenge=' + ch.id}>
+                {t('Buka latihan', 'Open exercise')}
+              </Link>
+            </article>
+          ))}
+        </div>
       )}
     </>
   );

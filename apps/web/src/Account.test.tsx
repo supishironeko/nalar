@@ -5,7 +5,7 @@ import { App } from './App';
 
 vi.mock('./config', () => ({
   appConfig: {
-    productName: 'Paham.in',
+    productName: 'NALAR',
     apiBaseUrl: 'https://api.example.test',
     googleClientId: 'test-client',
   },

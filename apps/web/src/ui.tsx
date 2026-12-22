@@ -27,13 +27,22 @@ export function useLabels() {
   }
   return { levels, status, statuses };
 }
+export function StatusChip({ id }: { id: ModuleId }) {
+  const { status, statuses } = useLabels();
+  const value = status(id);
+  return (
+    <span className="chip" data-status={value}>
+      {statuses[value]}
+    </span>
+  );
+}
 export function Continue() {
   const { bundle, t, locale } = useApp();
   const recent = Object.values(bundle.modules)
     .filter((m) => available(m.moduleId))
     .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))[0];
   return recent ? (
-    <Link className="continue row" to={'/lab/' + recent.moduleId}>
+    <Link className="continue row hoverable" to={'/lab/' + recent.moduleId}>
       {t('Lanjutkan belajar', 'Continue learning')} · {meta(recent.moduleId).title[locale]} <ArrowUpRight />
     </Link>
   ) : null;

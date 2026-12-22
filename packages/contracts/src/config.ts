@@ -11,7 +11,7 @@ export type AppConfig = {
 };
 
 export const APP_CONFIG: Readonly<AppConfig> = Object.freeze({
-  productName: 'Paham.in',
+  productName: 'NALAR',
   defaultLocale: DEFAULT_LOCALE,
   apiBaseUrl: '',
   googleClientId: '',

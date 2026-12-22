@@ -1,76 +1,177 @@
+/* ---------- Lab workbench ---------- */
 main.lab {
-  width: min(95%, 96rem);
+  width: min(100% - 2rem, 100rem);
   padding-top: 1.25rem;
+}
+.labtitle {
+  position: relative;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  box-shadow: var(--shadow-sm);
+  padding: 0.75rem 1rem;
+  margin-bottom: var(--s4);
 }
 .labtitle h1 {
   margin: 0;
-  font-size: 1.55rem;
-}
-.labtitle {
-  padding-bottom: 1rem;
+  font-size: 1.5rem;
 }
 .labtitle select {
-  max-width: min(100%, 24rem);
+  flex: 1 1 14rem;
+  max-width: 26rem;
+}
+.labtitle .labactions {
+  margin-left: auto;
 }
 .workspace {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(21rem, 31%);
-  gap: 1rem;
+  gap: var(--s4);
   grid-template-areas: 'canvas notes' 'controls notes' 'tools notes';
+  grid-template-rows: auto auto 1fr;
   align-items: start;
 }
-.workspace > * {
-  min-width: 0;
-}
-@media (max-width: 60rem), (max-width: 960px) {
-  .workspace {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-areas: 'canvas' 'controls' 'tools' 'notes';
-  }
-  .workspace aside {
-    position: static;
-    max-height: none;
-    border-left: 0;
-    border-top: 1px solid var(--line);
-    padding-left: 0;
-    padding-top: 0.75rem;
-  }
-}
 .workspace.folded {
-  grid-template-columns: 1fr;
+  grid-template-columns: minmax(0, 1fr);
   grid-template-areas: 'canvas' 'controls' 'tools';
 }
 .canvas {
   grid-area: canvas;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  box-shadow: var(--shadow-md);
+  padding: 1rem;
+}
+/* A board that is one panel would otherwise be a card inside a card. */
+.lab-canvas > .box:only-child {
+  border: 0;
+  padding: 0;
+}
+/* Two identical keyframes: flipping data-pulse restarts the glow on every step. */
+.workspace[data-pulse='0'] > .canvas {
+  animation: pulse-a 0.7s ease-out;
+}
+.workspace[data-pulse='1'] > .canvas {
+  animation: pulse-b 0.7s ease-out;
+}
+@keyframes pulse-a {
+  from {
+    border-color: var(--accent);
+    box-shadow: var(--glow);
+  }
+}
+@keyframes pulse-b {
+  from {
+    border-color: var(--accent);
+    box-shadow: var(--glow);
+  }
 }
 .controls {
   grid-area: controls;
+  background: var(--surface-raised);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  box-shadow: var(--shadow-md);
+  padding: 0.7rem 0.9rem;
+}
+.controls .mono {
+  min-width: 3.4rem;
+  padding: 0.35rem 0.6rem;
+  text-align: center;
+  font-weight: 700;
+  border-radius: var(--r-sm);
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+.controls .error {
+  margin-top: 0.6rem;
+}
+.controls > small {
+  display: block;
+  margin-top: 0.5rem;
+}
+.steptrack {
+  display: block;
+  height: 0.3rem;
+  margin-top: 0.7rem;
+  border-radius: 99rem;
+  overflow: hidden;
+  background: var(--line);
+}
+.steptrack > i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--accent);
+  transform: scaleX(var(--p, 0));
+  transform-origin: left;
+  transition: transform 0.35s var(--ease);
 }
 .tools {
   grid-area: tools;
 }
+
+/* ---------- Notes panel ---------- */
 .workspace aside {
   grid-area: notes;
-  border-left: 1px solid var(--line);
-  padding-left: 1rem;
-  max-height: 94dvh;
-  overflow: auto;
   position: sticky;
-  top: 0.5rem;
+  top: calc(var(--header-h) + 1rem);
+  max-height: calc(100dvh - var(--header-h) - 2rem);
+  overflow: auto;
+  overscroll-behavior: contain;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  box-shadow: var(--shadow-md);
+}
+.workspace .tabs {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  gap: 0.2rem;
+  margin: 0.6rem;
+  padding: 0.25rem;
+  background: var(--canvas);
+  box-shadow: inset 0 0 0 1px var(--line);
+  border-radius: var(--r-md);
+}
+.tabs button {
+  flex: 1 1 auto;
+  min-height: 2.4rem;
+  padding: 0.4rem 0.55rem;
+  font-size: 0.89rem;
+  color: var(--muted);
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+}
+.tabs button[aria-pressed='true'] {
+  color: var(--accent);
+  background: var(--surface-raised);
+  border-color: transparent;
+  box-shadow: var(--shadow-md);
 }
 .notes {
-  padding: 1rem 0.4rem 0.6rem;
+  padding: 0.5rem 1.15rem 1.2rem;
 }
 .notes h2 {
-  font-size: 1.3rem;
+  font-size: 1.32rem;
 }
 .notes pre {
   font-size: 0.86rem;
   margin: 0.75rem 0;
+  padding: 0.9rem;
+  border-radius: var(--r-md);
+}
+.notes pre span {
+  display: block;
+  padding-inline: 0.35rem;
+  border-radius: 0.25rem;
 }
 .notes .highlight {
-  background: var(--blue);
-  color: var(--onblue);
+  background: var(--accent);
+  color: var(--on-accent);
 }
 .notes button {
   margin-block: 0.2rem;
@@ -79,58 +180,87 @@ main.lab {
   text-align: left;
   justify-content: start;
 }
-.workspace .tabs {
-  gap: 0.25rem;
-  border-bottom: 1px solid var(--line);
-  padding: 0.25rem;
-  position: sticky;
-  top: 0;
-  background: var(--canvas);
-  z-index: 1;
+.notes dl {
+  margin: 1rem 0;
 }
-.tabs button {
-  padding: 0.45rem 0.38rem;
-  font-size: 0.88rem;
-  border-color: transparent;
+.phase {
+  display: block;
+  border-left: 3px solid var(--warm);
+  border-radius: 0 var(--r-sm) var(--r-sm) 0;
+  padding: 0.55rem 0.8rem;
+  background: var(--panel);
 }
 fieldset {
   margin: 1.2rem 0;
-  padding: 0.75rem;
+  padding: 0.9rem;
   border: 1px solid var(--line);
-  border-radius: 0.35rem;
+  border-radius: var(--r-md);
 }
 legend {
   font-weight: 650;
   max-width: 100%;
+  padding-inline: 0.35rem;
 }
 .answer {
   display: flex;
   align-items: baseline;
   font-weight: 400;
   cursor: pointer;
+  margin: 0.4rem 0;
+  padding: 0.6rem 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
 }
+.answer:hover {
+  border-color: var(--accent);
+}
+.answer:has(:checked) {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+.answer:has(:focus-visible) {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+summary {
+  font-weight: 650;
+  padding: 0.65rem 0;
+  color: var(--accent);
+}
+details {
+  border-top: 1px solid var(--line);
+  margin-top: 0.6rem;
+}
+
+/* ---------- F01 boards ---------- */
 .snapshots {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  border: 1px solid var(--line);
-  border-radius: 0.4rem;
+  gap: 0.7rem;
 }
-.snapshots section + section {
-  border-left: 1px solid var(--line);
+.snapshots section {
+  background: var(--canvas);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  overflow: hidden;
 }
 .snapshots h3 {
-  font-size: 0.96rem;
+  font-size: 0.98rem;
   margin: 0;
-  padding: 0.6rem;
+  padding: 0.65rem 0.8rem;
   background: var(--panel);
 }
+.snapshots section > small {
+  display: block;
+  padding: 0.75rem 0.8rem;
+}
 .snapshot {
-  padding: 0.75rem 0.6rem;
+  padding: 0.75rem 0.8rem;
   border-top: 1px solid var(--line);
   font-size: 0.93rem;
 }
 .snapshot.changed {
-  box-shadow: inset 0.2rem 0 var(--orange);
+  box-shadow: inset 0.2rem 0 var(--warm);
 }
 .snapshot code {
   display: block;
@@ -138,20 +268,22 @@ legend {
   margin-top: 0.45rem;
 }
 .snapshot b {
-  font: 700 1.15rem var(--mono);
+  font: 700 1.3rem/1.2 var(--mono);
   float: right;
 }
 .snapshot small {
-  font-size: 0.8rem;
+  font-size: 0.82rem;
   gap: 0.25rem;
 }
 .graph {
-  margin-top: 0.6rem;
+  margin-top: 1rem;
 }
 .graphscroll {
-  margin: 0.5rem 0;
+  margin: 0.6rem 0;
   max-height: 16rem;
+  background-color: var(--canvas);
   border: 1px solid var(--line);
+  border-radius: var(--r-md);
 }
 .graphscroll svg {
   display: block;
@@ -163,16 +295,7 @@ legend {
   font: 14px var(--mono);
 }
 .graphscroll .inverse {
-  fill: var(--onblue);
-}
-summary {
-  font-weight: 650;
-  padding: 0.6rem 0;
-  color: var(--blue);
-}
-details {
-  border-top: 1px solid var(--line);
-  margin-top: 0.5rem;
+  fill: var(--on-accent);
 }
 table {
   width: 100%;
@@ -181,25 +304,26 @@ table {
 td,
 th {
   text-align: left;
-  padding: 0.4rem;
+  padding: 0.5rem 0.6rem;
   border: 1px solid var(--line);
-}
-.workspace .controls {
-  border-block: 1px solid var(--line);
-  padding: 0.6rem 0;
 }
 .workbench {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.8rem;
+  gap: var(--s4);
 }
 .workbench .box:last-child {
   grid-column: 1/-1;
 }
 .box {
+  background: var(--surface);
   border: 1px solid var(--line);
-  border-radius: 0.4rem;
-  padding: 0.85rem;
+  border-radius: var(--r-md);
+  padding: 1rem;
+}
+.workbench .box {
+  border-radius: var(--r-lg);
+  box-shadow: var(--shadow-md);
 }
 .box form {
   margin-top: 0.75rem;
@@ -207,48 +331,58 @@ th {
 .box h3 {
   margin-top: 0;
 }
+.box pre {
+  font-size: 0.88rem;
+  margin: 0.4rem 0;
+}
+.workbench .box:last-child pre {
+  padding: 0.6rem 0.8rem;
+  border-radius: var(--r-sm);
+  background: var(--canvas);
+}
+.workbench .box:last-child pre > span {
+  display: block;
+  padding-inline: 0.35rem;
+}
+.workbench .box .add {
+  background: var(--green-soft);
+}
+.workbench .box .remove {
+  background: var(--warm-soft);
+}
+/* The terminal is dark in both themes: .console takes the dark palette in tokens.css. */
 .console .compact button {
-  font: 0.8rem var(--mono);
+  font: 0.82rem var(--mono);
 }
 .console input {
   font: 1rem var(--mono);
 }
 .log {
-  background: #151e2b;
-  color: #f5f1e9;
-  min-height: 4rem;
-  max-height: 14rem;
+  background: var(--canvas);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  min-height: 7rem;
+  max-height: 15rem;
   overflow: auto;
-  border-radius: 0.35rem;
-  padding: 0.65rem;
+  overscroll-behavior: contain;
+  border-radius: var(--r-sm);
+  padding: 0.7rem 0.85rem;
   margin-top: 0.75rem;
 }
-.log .error {
-  color: #ffba8e;
-}
-.log pre,
-.box pre {
-  font-size: 0.88rem;
-  margin: 0.4rem 0;
-}
 :root[data-presentation='true'] .workbench {
-  grid-template-columns: 1fr;
+  grid-template-columns: minmax(0, 1fr);
 }
-@media (max-width: 68em) {
+
+@container shell (max-width: 68rem) {
   .workspace {
     grid-template-columns: minmax(0, 1fr);
     grid-template-areas: 'canvas' 'controls' 'notes' 'tools';
-    gap: 0.6rem;
+    grid-template-rows: none;
   }
   .workspace aside {
-    padding-left: 0;
-    border: 0;
     position: static;
     max-height: none;
     overflow: visible;
-  }
-  .notes {
-    padding: 0.75rem 0.2rem;
   }
   .workspace .tabs {
     position: static;
@@ -257,87 +391,42 @@ th {
     max-height: 10rem;
   }
 }
-.phase {
-  display: block;
-  border-left: 3px solid var(--orange);
-  padding: 0.4rem 0.6rem;
-  background: var(--panel);
-}
-@media (max-width: 44em) {
+@container shell (max-width: 44rem) {
+  main.lab {
+    width: calc(100% - 1.25rem);
+  }
+  .labtitle {
+    padding: 0.7rem 0.8rem;
+    gap: 0.5rem;
+  }
+  .labtitle h1 {
+    font-size: 1.3rem;
+    flex: 1 1 60%;
+  }
+  .labtitle select {
+    flex-basis: 100%;
+    max-width: none;
+  }
+  .labtitle .labactions {
+    margin-left: 0;
+  }
+  .canvas {
+    padding: 0.7rem;
+  }
+  .controls {
+    padding: 0.6rem;
+  }
   .graph .graph-toggle {
     display: inline-flex;
-    min-height: 2rem;
-    font-size: 0.82rem;
+    min-height: 2.35rem;
+    font-size: 0.84rem;
   }
   .graph .graph-actions:not(.expanded) {
     display: none;
   }
-  .graph > small {
-    font-size: 0.76rem;
-  }
-  .graph details {
-    margin-top: 0.15rem;
-  }
-  .graph summary {
-    padding: 0.32rem 0;
-  }
-  .lab .labtitle {
-    padding-bottom: 0.55rem;
-  }
-  .lab .snapshots h3 {
-    min-height: 3.1em;
-  }
-  .lab .labtitle h1 {
-    font-size: 1.3rem;
-  }
-  .lab .snapshot b {
-    float: right;
-    display: inline;
-  }
-  .lab .snapshot code {
-    line-height: 1.28;
-  }
-  .lab .graphscroll {
-    margin: 0.25rem 0;
-  }
-  .lab .controls {
-    padding: 0.35rem 0;
-  }
-  .lab .labactions {
-    gap: 0.15rem;
-  }
-  .lab .labactions button {
-    min-height: 2rem;
-    padding: 0.4rem;
-  }
-  .lab .labtitle .grow {
-    flex-basis: 8rem;
-    font-size: 0.82rem;
-    min-height: 2.1rem;
-    padding: 0.3rem;
-  }
-  .lab .labtitle {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.45rem;
-  }
-  .lab .labtitle h1 {
-    flex: 1 1 100%;
-    min-width: 0;
-    overflow-wrap: break-word;
-  }
-  .lab .labtitle > small {
-    margin-right: auto;
-  }
-  .lab .labtitle select {
-    flex: 1 1 12rem;
-    width: 100%;
-  }
-
   .lab .mobiletools {
     display: flex;
-    margin-bottom: 0.6rem;
+    margin-bottom: 0.7rem;
   }
   .workbench {
     display: block;
@@ -347,53 +436,33 @@ th {
   .tool2 .box:not(:last-child) {
     display: none;
   }
+  .snapshots {
+    gap: 0.35rem;
+    max-height: 19rem;
+    overflow: auto;
+  }
   .snapshots h3,
   .snapshot {
-    padding: 0.45rem 0.3rem;
+    padding: 0.5rem 0.4rem;
     font-size: 0.8rem;
+  }
+  .snapshots h3 {
+    min-height: 3.1em;
   }
   .snapshot b {
     float: none;
     display: block;
   }
-  .snapshot code {
-    font-size: 0.75rem;
-  }
+  .snapshot code,
   .snapshot small {
-    font-size: 0.76rem;
-  }
-  .labtitle {
-    gap: 0.35rem;
-  }
-  .snapshots {
-    max-height: 18rem;
-    overflow: auto;
-  }
-  .lab .compact button {
-    min-height: 2.25rem;
-  }
-  .lab .tabs button {
-    font-size: 0.82rem;
-    padding: 0.35rem 0.28rem;
+    font-size: 0.77rem;
   }
   .graphscroll {
-    max-height: 8.5rem;
-  }
-  .labtitle .grow {
-    flex-basis: 100%;
+    max-height: 9rem;
   }
 }
-@media (max-width: 22em) {
-  .lab .labtitle {
-    display: flex;
-  }
-  .lab .labtitle .grow {
-    flex-basis: 100%;
-  }
+@container shell (max-width: 20rem) {
   .snapshots {
-    grid-template-columns: 1fr;
-  }
-  .snapshots section + section {
-    border: 0;
+    grid-template-columns: minmax(0, 1fr);
   }
 }

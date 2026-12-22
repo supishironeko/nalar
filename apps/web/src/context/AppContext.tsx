@@ -30,6 +30,7 @@ import {
   type ModuleId,
 } from '@pahamin/contracts';
 import { appConfig } from '../config';
+import { Emblem, FULL_NAME } from '../brand';
 import { CONTENT_LOADERS } from '@pahamin/content';
 
 type Mutation = (store: ProgressStore, ns: StorageNamespace) => Promise<UserProgressBundle>;
@@ -299,7 +300,13 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const model = useModel();
   return (
     <Context.Provider value={model}>
-      {model.ready ? children : <div aria-live="polite">Paham.in …</div>}
+      {model.ready ? children : (
+        <div className="boot" aria-live="polite">
+          <Emblem />
+          <strong>{appConfig.productName}</strong>
+          <span lang="id">{FULL_NAME}</span>
+        </div>
+      )}
       <div className="sr" aria-live="polite">
         {model.announcement}
       </div>

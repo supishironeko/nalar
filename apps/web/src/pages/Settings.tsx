@@ -176,7 +176,7 @@ export default function Settings() {
   return (
     <section className="reading">
       <h1>{t('Masuk & pengaturan', 'Sign in & settings')}</h1>
-      <div className="ruled">
+      <div className="card">
         <h2>{t('Penyimpanan', 'Storage')}</h2>
         <p>
           {degraded
@@ -185,7 +185,7 @@ export default function Settings() {
         </p>
         <Reset />
       </div>
-      <div className="ruled">
+      <div className="card">
         <h2>Google</h2>
         <p aria-live="polite">
           {t('Sinkronisasi', 'Sync')} · {labels[sync]}
@@ -323,7 +323,7 @@ export default function Settings() {
           </div>
         </Modal>
       )}
-      <div className="ruled">
+      <div className="card">
         <h2>{t('Tampilan', 'Appearance')}</h2>
         <label>
           {t('Bahasa', 'Language')}

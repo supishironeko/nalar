@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useEffectEvent, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useEffectEvent, useRef, useState, type CSSProperties } from 'react';
 import { useParams, useSearchParams } from 'react-router-dom';
 import {
   ArrowLeft,
@@ -29,7 +29,7 @@ import { loadSimulator } from '@pahamin/modules';
 import type { GitState, GitAction } from '@pahamin/modules/f01';
 import { createSimulationSession, createPlaybackController } from '@pahamin/engine';
 import { useApp } from '../context/AppContext';
-import { available, meta, Modal, NotFound, useLabels } from '../ui';
+import { available, meta, Modal, NotFound, StatusChip } from '../ui';
 import { Lessons, Exercises, Quiz } from './Learning';
 
 const GitVisualizerRenderer = lazy(() => import('../renderers/GitVisualizerRenderer'));
@@ -88,7 +88,6 @@ export default function Lab() {
 }
 function Workspace({ sim, content: c }: AnyLab) {
   const { t, locale: l, presentation, setPresentation, setGlossary, change, bundle, announce } = useApp();
-  const { statuses, status } = useLabels();
   const [query, setQuery] = useSearchParams();
   const tabs = {
     experiment: t('Eksperimen', 'Experiment'),
@@ -304,6 +303,9 @@ function Workspace({ sim, content: c }: AnyLab) {
           ))}
         </select>
       </div>
+      <span className="steptrack" aria-hidden="true">
+        <i style={{ '--p': (snap.cursor + 1) / (snap.steps.length || 1) } as CSSProperties} />
+      </span>
       {error && (
         <div role="alert" className="error">
           {error}
@@ -441,9 +443,10 @@ function Workspace({ sim, content: c }: AnyLab) {
   );
   return (
     <>
-      <div className="row spread labtitle">
+      <div className="row labtitle" data-domain={c.moduleId[0]}>
+        <span className="chip code">{c.moduleId}</span>
         <h1>{meta(c.moduleId).title[l]}</h1>
-        <small>{statuses[status(c.moduleId)]}</small>
+        <StatusChip id={c.moduleId} />
         <select
           className="grow"
           aria-label={t('Skenario', 'Scenario')}
@@ -476,7 +479,11 @@ function Workspace({ sim, content: c }: AnyLab) {
           {icon(t('Panel catatan', 'Notes panel'), <PanelRight />, () => fold(!folded), false, !folded)}
         </div>
       </div>
-      <div className={'workspace ' + (folded ? 'folded' : '')}>
+      <h2 className="sr">Simulator</h2>
+      <div
+        className={'workspace ' + (folded ? 'folded' : '')}
+        data-pulse={snap.cursor < 0 ? undefined : snap.cursor % 2}
+      >
         <Suspense fallback={<p aria-live="polite">{t('Memuat kanvas …', 'Loading canvas …')}</p>}>
           {isGit ? (
             <GitVisualizerRenderer

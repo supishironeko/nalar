@@ -24,8 +24,8 @@ export const change = 'var(--change, var(--orange))';
 export const ok = 'var(--ok, var(--green))';
 export const danger = 'var(--danger, var(--alert))';
 export const muted = 'var(--muted)';
-export const paper = 'var(--paper, var(--canvas))';
-export const surface = 'var(--surface, var(--panel))';
+export const paper = 'var(--surface)';
+export const surface = 'var(--panel)';
 export const tint = (color: string) => 'color-mix(in srgb, ' + color + ' 10%, ' + paper + ')';
 export const grid = (min: number) => ({
   display: 'grid',

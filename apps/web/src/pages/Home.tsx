@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type CSSProperties } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
   ArrowRight,
@@ -8,7 +8,6 @@ import {
   Files,
   RotateCcw,
   Search,
-  GitBranch,
   ArrowRightToLine,
   PenLine,
   Check,
@@ -24,7 +23,8 @@ import {
 import { DOMAIN_NAMES, LEARNING_PATHS } from '@pahamin/contracts';
 import { f01Simulator, getHeadFiles, type GitState } from '@pahamin/modules/f01';
 import { useApp } from '../context/AppContext';
-import { Continue, catalog } from '../ui';
+import { FullName } from '../brand';
+import { Continue, catalog, meta, useLabels } from '../ui';
 
 const preset = f01Simulator.presets.find((item) => item.id === 'abc-staging')!;
 const actions = preset.guidedSteps!;
@@ -36,6 +36,7 @@ const icons = [Workflow, Cpu, Network, Database, ChartSpline, Cloud];
 export default function Home() {
   const { t, locale, announce } = useApp();
   const [demo, setDemo] = useState(() => ({ state: initial(), previous: initial(), i: 0 }));
+  const { status } = useLabels();
   const [query, setQuery] = useState('');
   const navigate = useNavigate();
   const { i, state, previous } = demo;
@@ -77,11 +78,12 @@ export default function Home() {
   }
   return (
     <>
-      <div className="hero">
+      <div className="hero" data-spot>
+        <div className="sky" aria-hidden="true">
+          <div className="dial" style={{ '--turn': i } as CSSProperties} />
+        </div>
         <section className="intro">
-          <div className="eyebrow">
-            <GitBranch /> F01 / GitVisualizer
-          </div>
+          <FullName />
           <h1>
             {t('Apa yang berubah setelah', 'What changes after')} <code>git add</code>?
           </h1>
@@ -101,11 +103,12 @@ export default function Home() {
             </Link>
           </div>
         </section>
-        <section className="figure">
+        <section className="figure nocturne">
           <div className="row spread figurehead">
             <strong className="row">
               <FileCode2 />
               index.html
+              <span className="chip code">F01</span>
             </strong>
             <span className="mono">
               {t('Langkah', 'Step')} {i} / 4
@@ -136,12 +139,22 @@ export default function Home() {
                         </>
                       )}
                     </small>
-                    {index < 2 && <ArrowRight className="connector" />}
+                    {index < 2 && (
+                      <svg
+                        className={'connector ' + (i === 2 + index * 2 ? 'live' : '')}
+                        viewBox="0 0 40 16"
+                        preserveAspectRatio="none"
+                        aria-hidden="true"
+                      >
+                        <path className="wire" d="M1 8H36" />
+                        <path d="M32 3L38 8L32 13" />
+                      </svg>
+                    )}
                   </div>
                 );
               })}
             </div>
-            <div className="timeline">
+            <div className="timeline" style={{ '--p': i / actions.length } as CSSProperties}>
               {[t('Edit B', 'Edit B'), 'git add', t('Edit C', 'Edit C'), 'git commit'].map((s, n) => (
                 <span className={n < i ? 'checked' : ''} key={s}>
                   {n < i ? <Check /> : n + 1} {s}
@@ -156,10 +169,27 @@ export default function Home() {
         </section>
       </div>
       <Continue />
+      <dl className="stats">
+        {(
+          [
+            [catalog.length, t('Modul interaktif', 'Interactive modules')],
+            [LEARNING_PATHS.length, t('Bidang Informatika', 'Computing domains')],
+            [
+              Math.round(catalog.reduce((sum, m) => sum + m.estimatedMinutes, 0) / 60),
+              t('Perkiraan jam belajar', 'Estimated study hours'),
+            ],
+            [catalog.filter((m) => status(m.id) === 'completed').length, t('Modul Anda tuntas', 'Modules you finished')],
+          ] as const
+        ).map(([value, label]) => (
+          <div key={label}>
+            <dt>{label}</dt>
+            <dd>{value}</dd>
+          </div>
+        ))}
+      </dl>
       <section className="directory">
         <div className="row spread">
           <div>
-            <div className="eyebrow">{t('Indeks praktikum', 'Lab index')}</div>
             <h2>{t('Jelajahi bidang', 'Explore domains')}</h2>
           </div>
           <form
@@ -182,19 +212,45 @@ export default function Home() {
             </button>
           </form>
         </div>
-        <div className="domains">
-          {LEARNING_PATHS.map(({ id }, n) => {
+        <div className="domains enter">
+          {LEARNING_PATHS.map(({ id, moduleIds }, n) => {
             const Icon = icons[n]!;
+            const done = moduleIds.filter((m) => status(m) === 'completed').length;
+            const large = id === 'A' || id === 'F';
             return (
-              <Link key={id} to={'/explore?domain=' + id}>
-                <Icon />
-                <span>
-                  <small>
-                    {id} / {catalog.filter((m) => m.domain === id).length} {t('modul', 'modules')}
-                  </small>
-                  {DOMAIN_NAMES[id][locale]}
+              <Link
+                key={id}
+                to={'/explore?domain=' + id}
+                className={'card hoverable ' + (large ? 'wide-card' : '')}
+                data-domain={id}
+                data-spot
+              >
+                <span className="row spread">
+                  <span className="tile">
+                    <Icon />
+                  </span>
+                  <ArrowUpRight />
                 </span>
-                <ArrowUpRight />
+                <strong>{DOMAIN_NAMES[id][locale]}</strong>
+                <span className="topics">
+                  {moduleIds
+                    .slice(0, large ? 5 : 3)
+                    .map((m) => meta(m).title[locale])
+                    .join(' · ')}
+                </span>
+                <span className="foot">
+                  <span className="row spread">
+                    <span className="chip code">
+                      {id} · {moduleIds.length} {t('modul', 'modules')}
+                    </span>
+                    <small>
+                      {done}/{moduleIds.length} {t('tuntas', 'completed')}
+                    </small>
+                  </span>
+                  <span className="meter" aria-hidden="true">
+                    <i style={{ '--p': done / moduleIds.length } as CSSProperties} />
+                  </span>
+                </span>
               </Link>
             );
           })}

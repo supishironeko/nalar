@@ -20,9 +20,9 @@ const errorsOf = (result: ValidationResult<unknown>): string[] => (result.ok ? [
 
 describe('configuration and messages', () => {
   it('uses one configurable product name and normalizes the API address', () => {
-    expect(APP_CONFIG.productName).toBe('Paham.in');
+    expect(APP_CONFIG.productName).toBe('NALAR');
     expect(createAppConfig()).toEqual(APP_CONFIG);
-    expect(createAppConfig({ VITE_APP_NAME: '  ' }).productName).toBe('Paham.in');
+    expect(createAppConfig({ VITE_APP_NAME: '  ' }).productName).toBe('NALAR');
     expect(createAppConfig({ VITE_APP_NAME: 'Lab', VITE_API_BASE_URL: 'https://api.example.com//' })).toMatchObject({
       productName: 'Lab', apiBaseUrl: 'https://api.example.com',
     });

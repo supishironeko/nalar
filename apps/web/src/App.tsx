@@ -1,9 +1,10 @@
 import { Component, lazy, Suspense, useEffect, useState, type ReactNode } from 'react';
 import { HashRouter, Link, NavLink, Route, Routes, useLocation } from 'react-router-dom';
-import { NotebookTabs, Menu, BookOpenText, Moon, Sun, WifiOff, Download, X } from 'lucide-react';
+import { Menu, BookOpenText, Moon, Sun, WifiOff, Download, X } from 'lucide-react';
 import { GLOBAL_GLOSSARY } from '@pahamin/content';
 import { AppProvider, useApp } from './context/AppContext';
 import { appConfig } from './config';
+import { Emblem, FULL_NAME, useSpotlight } from './brand';
 import { Modal, NotFound } from './ui';
 import Home from './pages/Home';
 import './styles/index.css';
@@ -70,6 +71,7 @@ function Glossary() {
 }
 function Shell() {
   const { locale, t, preferences, glossary, setGlossary, dark, degraded, download, corrupt, sync } = useApp();
+  useSpotlight();
   const [open, setOpen] = useState(false);
   const [offline, setOffline] = useState(!navigator.onLine);
   const { pathname } = useLocation();
@@ -109,8 +111,9 @@ function Shell() {
       <header>
         <div className="mast row">
           <Link to="/" onClick={() => setOpen(false)} className="brand">
-            <NotebookTabs />
-            {appConfig.productName}
+            <Emblem />
+            <span className="wordmark">{appConfig.productName}</span>
+            <small lang="id">{FULL_NAME}</small>
           </Link>
           <nav id="nav" className={open ? 'open' : ''} aria-label={t('Utama', 'Main')}>
             {links.map(([path, title]) => (
@@ -195,6 +198,10 @@ function Shell() {
           </Routes>
         </Suspense>
       </main>
+      <footer className="colophon">
+        <strong>{appConfig.productName}</strong>
+        <span lang="id">{FULL_NAME}</span>
+      </footer>
       {glossary && <Glossary />}
     </>
   );

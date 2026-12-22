@@ -1,13 +1,15 @@
-# Paham.in
+# NALAR
 
-Laboratorium virtual Informatika. Pengguna mengubah input, menjalankan simulasi langkah demi langkah, lalu melihat apa yang berubah dan alasannya.
+**Navigasi Algoritma, Logika, Arsitektur, dan Rekayasa** — Laboratorium virtual Informatika. Pengguna mengubah input, menjalankan simulasi langkah demi langkah, lalu melihat apa yang berubah dan alasannya.
+
+🌐 **Web Live:** https://supishironeko.github.io/pahamin/
 
 - 41 simulator di 6 bidang
 - Materi, tantangan, dan kuis dalam bahasa Indonesia dan Inggris
 - Berjalan di browser, dan bisa dipakai tanpa akun
 - Hasilnya deterministik: input dan seed yang sama selalu memberi langkah yang sama
 
-> **In English:** Paham.in is a virtual computer science lab with 41 deterministic, step-by-step simulators in Indonesian and English. It runs in the browser and works without an account. Quick start: Node 22.18 or newer, `npm ci --ignore-scripts`, then `npm run dev`. Command names and code are in English, and the rest of this guide is in Indonesian.
+> **In English:** NALAR (*Navigasi Algoritma, Logika, Arsitektur, dan Rekayasa*) is a virtual computer science lab with 41 deterministic, step-by-step simulators in Indonesian and English. It runs in the browser and works without an account. Quick start: Node 22.18 or newer, `npm ci --ignore-scripts`, then `npm run dev`. Command names and code are in English, and the rest of this guide is in Indonesian.
 
 **Status:** siap lokal & mode tamu (`READY_GUEST`, 41/41 modul `PASS`). Login Google, sinkronisasi Sheets, dan situs publik menunggu konfigurasi (`BLOCKED_EXTERNAL`). Lihat [docs/STATUS.md](docs/STATUS.md).
 
@@ -46,7 +48,7 @@ Salin `.env.example` ke `.env.local` jika ingin mengubah nilai berikut.
 
 | Variabel | Fungsi | Bawaan |
 |---|---|---|
-| `VITE_APP_NAME` | Nama produk di antarmuka dan judul tab | `Paham.in` |
+| `VITE_APP_NAME` | Nama produk di antarmuka dan judul tab | `NALAR` |
 | `VITE_API_BASE_URL` | Alamat backend tanpa garis miring di akhir | kosong, hanya mode tamu |
 | `VITE_GOOGLE_CLIENT_ID` | OAuth client ID publik | kosong, login disembunyikan |
 | `VITE_BASE_PATH` | Path situs, diawali dan diakhiri `/` | `/` |
@@ -145,7 +147,7 @@ Fitur ini opsional dan hanya muncul jika backend serta client ID sudah diatur. P
 | D1 milik pengelola | ID acak, hash ID akun Google, hash token sesi, bahasa, waktu persetujuan, progres, dan data antrean |
 | Spreadsheet privat milik pengelola | ID acak, bahasa, waktu, versi materi, pelajaran, tantangan, skor terbaik, penanda, dan posisi terakhir |
 
-- Paham.in tidak punya kata sandi sendiri dan tidak meminta akses Google Drive pengguna.
+- NALAR tidak punya kata sandi sendiri dan tidak meminta akses Google Drive pengguna.
 - ID token, nama, email, foto, dan kode pengguna tidak disimpan di Sheets maupun D1.
 - Pengguna bisa mengekspor data dan menghapus akun dari halaman Pengaturan.
 
@@ -216,7 +218,7 @@ Mengosongkan `PAGES_DEPLOY_ENABLED` hanya menghentikan deploy berikutnya. Situs 
 
 ## Lisensi
 
-Pemilik belum memilih lisensi distribusi untuk Paham.in. `package.json` memakai `UNLICENSED`, jadi repo ini belum memberi izin memakai ulang atau menyebarkan karyanya.
+Pemilik belum memilih lisensi distribusi untuk NALAR. `package.json` memakai `UNLICENSED`, jadi repo ini belum memberi izin memakai ulang atau menyebarkan karyanya.
 
 Dependensi tetap mengikuti lisensinya masing-masing:
 

@@ -8,7 +8,7 @@ import {
   type GradeResult,
 } from '@pahamin/contracts';
 import { useApp } from '../context/AppContext';
-import { meta, useLabels } from '../ui';
+import { meta, StatusChip, useLabels } from '../ui';
 
 type ContentProps = { content: ModuleContent };
 export function Lessons({ content: c, start }: ContentProps & { start: (preset: string) => void }) {
@@ -190,7 +190,6 @@ export function Quiz({ content: c }: ContentProps) {
   const { locale: l, t, change, bundle } = useApp();
   const [answers, answer] = useState<Record<string, string>>({});
   const [score, setScore] = useState<number>();
-  const { status, statuses } = useLabels();
   function submit() {
     const result = toQuizScore(
       c.quiz.filter((q) => q.correctOptionId === answers[q.id]).length,
@@ -202,7 +201,7 @@ export function Quiz({ content: c }: ContentProps) {
   return (
     <>
       <p>
-        {statuses[status(c.moduleId)]} · {t('Terbaik', 'Best')} {bundle.modules[c.moduleId]?.bestScore ?? 0}%
+        <StatusChip id={c.moduleId} /> · {t('Terbaik', 'Best')} {bundle.modules[c.moduleId]?.bestScore ?? 0}%
       </p>
       <small>
         {t(
