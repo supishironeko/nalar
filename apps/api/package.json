@@ -1,0 +1,17 @@
+{
+  "name": "@pahamin/api",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node --watch dev/server.ts",
+    "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.dev.json"
+  },
+  "dependencies": {
+    "@pahamin/contracts": "0.1.0",
+    "jose": "6.3.1"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "5.20261211.1"
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "name": "pahamin",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Paham.in: laboratorium virtual Informatika yang interaktif, berbahasa Indonesia dan Inggris.",
+  "type": "module",
+  "license": "UNLICENSED",
+  "engines": { "node": ">=22.18" },
+  "packageManager": "npm@10.9.3",
+  "workspaces": ["apps/*", "packages/*"],
+  "scripts": {
+    "dev": "npm run dev --workspace @pahamin/web",
+    "dev:api": "npm run dev --workspace @pahamin/api",
+    "build": "npm run typecheck && npm run build --workspace @pahamin/web",
+    "build:pages": "npm run typecheck && npm run build:pages --workspace @pahamin/web",
+    "preview": "npm run preview --workspace @pahamin/web",
+    "typecheck": "npm run typecheck --workspaces --if-present && tsc -p tsconfig.json",
+    "lint": "oxlint --deny-warnings",
+    "test": "vitest run",
+    "test:unit": "vitest run --project unit --project web",
+    "test:coverage": "vitest run --project unit --project web --coverage",
+    "test:catalog": "vitest run --project catalog",
+    "test:e2e": "playwright test",
+    "check:bundle": "node scripts/check-bundle.mjs",
+    "check:secrets": "node scripts/check-secrets.mjs",
+    "check:signatures": "node scripts/check-signatures.mjs"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@playwright/test": "1.66.0",
+    "@testing-library/dom": "10.4.2",
+    "@testing-library/jest-dom": "8.0.0",
+    "@testing-library/react": "16.3.3",
+    "@testing-library/user-event": "14.6.15",
+    "@types/node": "22.20.8",
+    "@vitest/coverage-v8": "5.1.2",
+    "jsdom": "29.1.1",
+    "oxlint": "1.98.0",
+    "typescript": "7.0.2",
+    "vitest": "5.1.2"
+  }
+}

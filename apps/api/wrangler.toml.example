@@ -1,0 +1,19 @@
+# Template konfigurasi Cloudflare Workers + D1 untuk @pahamin/api
+# Salin menjadi wrangler.toml dan isi ID database Anda.
+# JANGAN menaruh rahasia (GOOGLE_SERVICE_ACCOUNT_PRIVATE_KEY, dll.) di berkas ini;
+# gunakan `npx wrangler secret put <NAMA_SECRET>`.
+
+name = "pahamin-api"
+main = "src/index.ts"
+compatibility_date = "2026-01-01"
+
+[vars]
+ENVIRONMENT = "production"
+ALLOWED_ORIGINS = "https://your-username.github.io"
+ALLOW_TEST_AUTH = "false"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "pahamin-prod-db"
+database_id = "REPLACE_WITH_D1_DATABASE_ID"
+migrations_dir = "migrations"

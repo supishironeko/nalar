@@ -1,0 +1,19 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["typescript", "unicorn", "react", "jsx-a11y", "import", "vitest"],
+  "categories": { "correctness": "error" },
+  "rules": {
+    "no-eval": "error",
+    "no-new-func": "error",
+    "no-script-url": "error",
+    "no-console": ["error", { "allow": ["warn", "error"] }],
+    "react/no-danger": "error",
+    "typescript/no-explicit-any": "error",
+    "import/no-cycle": "error",
+    "vitest/valid-expect": ["error", { "maxArgs": 2 }]
+  },
+  "overrides": [
+    { "files": ["scripts/**", "apps/api/dev/**"], "rules": { "no-console": "off" } }
+  ],
+  "ignorePatterns": ["dist", "coverage", "playwright-report", "test-results"]
+}

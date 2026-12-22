@@ -1,0 +1,461 @@
+/* Domain boards inherit theme, typography, paper grid and focus treatment from the lab. */
+.viz {
+  --viz-cool: color-mix(in srgb, var(--blue) 10%, var(--canvas));
+  --viz-hot: color-mix(in srgb, var(--orange) 11%, var(--canvas));
+  --viz-ok: color-mix(in srgb, var(--green) 9%, var(--canvas));
+  --viz-loss: color-mix(in srgb, var(--alert) 65%, red);
+  display: grid;
+  gap: 0.85rem;
+  padding-block: 0.5rem;
+  font-variant-numeric: tabular-nums;
+  container-type: inline-size;
+}
+.viz-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.55rem;
+}
+.viz > .viz-tools {
+  padding: 0.8rem;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 0.45rem;
+}
+.viz label {
+  font-size: 0.88rem;
+  line-height: 1.35;
+  margin: 0;
+  color: var(--muted);
+}
+.viz label :is(input, select) {
+  color: var(--ink);
+  font-size: 1rem;
+}
+.viz label input[type='number'] {
+  width: 6.3rem;
+}
+.viz input[type='range'] {
+  padding: 0;
+  accent-color: var(--blue);
+  cursor: pointer;
+}
+.viz input {
+  font-family: var(--mono);
+}
+.viz button[aria-pressed='true'] {
+  background: var(--viz-cool);
+  box-shadow: inset 0 -3px var(--blue);
+}
+.viz .viz-tools > .viz-tag {
+  margin-bottom: 0.4rem;
+}
+.viz-pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 21rem), 1fr));
+  align-items: start;
+  gap: 0.85rem;
+}
+.viz-box {
+  display: grid;
+  padding: 0.85rem;
+  gap: 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 0.45rem;
+}
+.viz-box h3 {
+  margin: 0;
+  color: var(--blue);
+}
+.viz-board,
+.viz-empty {
+  padding: 0.95rem;
+  background-color: var(--canvas);
+  border: 1px solid var(--line);
+  border-radius: 0.45rem;
+  overflow: auto;
+  max-height: 28rem;
+}
+.viz-empty {
+  min-height: 9rem;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  color: var(--muted);
+}
+.viz-chart {
+  display: block;
+  width: 100%;
+  margin: auto;
+  fill: var(--ink);
+  font: 15px var(--mono);
+  text-anchor: middle;
+}
+.viz-halo {
+  paint-order: stroke;
+  stroke: var(--canvas);
+  stroke-width: 5px;
+  stroke-linejoin: round;
+}
+.viz-stats {
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+  gap: 1px;
+  background: var(--line);
+  border: 1px solid var(--line);
+  border-radius: 0.4rem;
+  overflow: hidden;
+}
+.viz-stats > div {
+  padding: 0.63rem 0.8rem;
+  background: var(--panel);
+}
+.viz-stats dt {
+  font-size: 0.83rem;
+  color: var(--muted);
+  margin-bottom: 0.2rem;
+}
+.viz-stats dd {
+  font: 700 1.1rem/1.45 var(--mono);
+  color: var(--blue);
+  margin: 0;
+}
+.viz-tag {
+  display: inline-block;
+  padding: 0.17rem 0.5rem;
+  background: var(--panel);
+  color: var(--muted);
+  font: 600 0.81rem/1.45 var(--mono);
+  border-radius: 0.28rem;
+  border: 1px solid var(--line);
+}
+.viz .cool {
+  color: var(--blue);
+  background: var(--viz-cool);
+  border-color: currentColor;
+}
+.viz .ok {
+  color: var(--green);
+  background: var(--viz-ok);
+  border-color: currentColor;
+}
+.viz .hot,
+.viz .current,
+.viz .viz-osi [aria-current='step'] > * {
+  border-color: var(--orange);
+  background: var(--viz-hot);
+  color: var(--alert);
+}
+.viz .current {
+  box-shadow: inset 0 0 0 1px var(--orange);
+}
+.viz-note {
+  padding: 0.65rem 0.9rem;
+  background: var(--viz-hot);
+  border-left: 3px solid var(--orange);
+  color: var(--alert);
+  font-size: 0.93rem;
+}
+.viz .scroll {
+  max-height: 24rem;
+}
+.viz table {
+  font-size: 0.89rem;
+  overflow-wrap: normal;
+}
+.viz th,
+.viz td {
+  padding: 0.42rem 0.55rem;
+}
+.viz thead,
+.viz tfoot {
+  background: var(--panel);
+}
+.viz tbody th,
+.viz td {
+  font-family: var(--mono);
+}
+.viz tbody th {
+  color: var(--blue);
+  overflow-wrap: break-word;
+}
+.viz tbody tr:hover {
+  background: var(--grid);
+}
+.viz td button,
+.viz-number {
+  padding: 0.35rem 0.48rem;
+  min-height: 2.2rem;
+}
+.viz-number {
+  width: 4.4rem;
+  min-width: 3.8rem;
+}
+.viz-grid {
+  display: grid;
+  gap: 0.35rem;
+  justify-content: center;
+  margin: auto;
+  width: max-content;
+  min-width: min(100%, 16rem);
+}
+.viz-grid button {
+  aspect-ratio: 1;
+  position: relative;
+  border-radius: 0.25rem;
+  font: 700 1.24rem var(--mono);
+}
+.viz-grid button:disabled {
+  opacity: 1;
+}
+.viz-grid .endpoint {
+  color: var(--onblue);
+  background: var(--blue);
+}
+.viz-grid .wall,
+.viz-memory > div {
+  background: repeating-linear-gradient(135deg, var(--canvas) 0 5px, var(--grid) 5px 8px);
+}
+.viz-grid .seen {
+  background: var(--viz-cool);
+  border-color: var(--blue);
+}
+.viz-grid .route {
+  background: var(--viz-hot);
+  box-shadow: inset 0 0 0 2px var(--orange);
+  color: var(--alert);
+  border-color: var(--orange);
+}
+.viz-grid sup {
+  position: absolute;
+  top: 0.2rem;
+  right: 0.35rem;
+  font: 700 0.75rem var(--mono);
+}
+.viz-track,
+.viz-tower {
+  display: flex;
+  gap: 0.42rem;
+  min-height: 9rem;
+  width: max-content;
+  min-width: 100%;
+  align-items: center;
+  justify-content: center;
+}
+.viz-tower {
+  flex-direction: column;
+  width: auto;
+  justify-content: end;
+}
+.viz-tile,
+.viz-frame,
+.viz-links,
+.viz-call {
+  font-family: var(--mono);
+}
+.viz .viz-tile,
+.viz-frame {
+  display: flex;
+  align-items: center;
+  background: var(--canvas);
+  border: 1px solid var(--blue);
+  border-radius: 0.32rem;
+  padding: 0.55rem 0.85rem;
+  gap: 0.35rem;
+  color: var(--blue);
+}
+.viz .viz-tile {
+  flex-direction: column;
+  min-width: 4.8rem;
+  max-width: 15rem;
+  font-weight: 700;
+  font-size: 1.2rem;
+}
+.viz .viz-tower .viz-tile,
+.viz-frame {
+  width: 100%;
+  max-width: none;
+  flex-direction: row;
+  justify-content: space-between;
+}
+.viz-tile small {
+  font: 700 0.78rem var(--mono);
+  color: inherit;
+}
+.viz-links {
+  display: grid;
+  gap: 0.25rem;
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+.viz-links span {
+  display: flex;
+  align-items: center;
+  gap: 0.18rem;
+}
+.viz-call {
+  width: max-content;
+  white-space: nowrap;
+  border-left: 1px solid var(--line);
+  padding: 0.25rem 0.45rem;
+  font-size: 0.9rem;
+}
+.viz-memory {
+  display: flex;
+  border: 1px solid var(--edge);
+  margin: 0.4rem 0;
+}
+.viz-memory > div {
+  overflow: hidden;
+  white-space: nowrap;
+  text-align: center;
+  font: 700 0.88rem/4rem var(--mono);
+  box-shadow: inset 1px 0 var(--edge);
+}
+.viz-memory .occupied {
+  color: var(--onblue);
+  background: var(--blue);
+}
+.viz-memory .occupied:nth-child(even) {
+  background: var(--green);
+}
+.viz .viz-matrix :is(th, td) {
+  text-align: center;
+  padding: 0.38rem;
+  white-space: nowrap;
+}
+.viz-matrix th:first-child {
+  position: sticky;
+  left: 0;
+  background: var(--panel);
+  box-shadow: 1px 0 var(--line);
+  text-align: left;
+}
+.viz-matrix .viz-tag {
+  font-size: 0.75rem;
+  padding: 0.13rem 0.3rem;
+}
+.viz-history {
+  max-height: 12rem;
+  overflow: auto;
+  border-top: 1px solid var(--line);
+}
+.viz-history ol {
+  margin: 0;
+}
+.viz-pipeline {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(6.7rem, 1fr));
+  gap: 1.5rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.viz-pipeline li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  position: relative;
+  gap: 0.55rem;
+  text-align: center;
+  padding: 0.7rem 0.35rem;
+  border: 1px solid var(--edge);
+  border-radius: 0.4rem;
+  background: var(--canvas);
+}
+.viz-pipeline .visited {
+  background: var(--viz-ok);
+  border-color: var(--green);
+}
+.viz-pipeline li > svg {
+  position: absolute;
+  left: calc(100% + 0.18rem);
+  top: calc(50% - 0.6rem);
+  color: var(--blue);
+}
+.viz-pipeline small:first-child {
+  font: 700 0.82rem var(--mono);
+}
+.viz-pipeline code {
+  margin-top: auto;
+  font-size: 0.82rem;
+}
+.viz-wrapper {
+  display: flex;
+  gap: 0.45rem;
+  width: max-content;
+  align-items: center;
+  padding: 0.45rem;
+  background: var(--viz-cool);
+  font: 600 0.82rem/1.4 var(--mono);
+  color: var(--blue);
+  border: 1px solid currentColor;
+  border-radius: 0.22rem;
+}
+.viz-wrapper span {
+  max-width: 7rem;
+}
+.viz-wrapper .viz-wrapper {
+  background: var(--canvas);
+}
+.viz-board > .viz-wrapper {
+  margin: auto;
+  background: var(--viz-hot);
+  color: var(--alert);
+}
+.viz-octets {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  text-align: center;
+  gap: 0.72rem;
+  font: 1rem var(--mono);
+}
+.viz-octets > div > div {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: 2px;
+  margin: 0.5rem 0;
+}
+.viz-octets span {
+  padding: 0.55rem 0;
+  font-weight: 700;
+  border-radius: 0.14rem;
+}
+.viz-octets .net {
+  background: var(--viz-cool);
+  color: var(--blue);
+  border-bottom: 3px solid var(--blue);
+}
+.viz-octets .host {
+  background: var(--viz-hot);
+  color: var(--alert);
+  border-bottom: 3px dashed var(--orange);
+}
+@container (max-width:42rem) {
+  .viz-octets {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .viz-board,
+  .viz-box,
+  .viz > .viz-tools {
+    padding: 0.6rem;
+  }
+  .viz .viz-stats {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr));
+  }
+  .viz-stats > div {
+    padding: 0.5rem;
+  }
+  .viz-stats dd {
+    font-size: 1rem;
+  }
+}
+@container (max-width:22rem) {
+  .viz-octets {
+    grid-template-columns: 1fr;
+  }
+  .viz-tools > label {
+    flex: 1 1 100%;
+  }
+}

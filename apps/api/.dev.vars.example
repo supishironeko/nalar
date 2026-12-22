@@ -1,0 +1,19 @@
+# Backend settings. Copy to `.dev.vars` (ignored by Git) for local work.
+# In production, store each value as a Worker secret. Never commit real values.
+
+# Same public client ID the frontend uses. Checked against the ID token audience.
+GOOGLE_CLIENT_ID=
+
+# Service account that can open only the Paham.in spreadsheet.
+GOOGLE_SERVICE_ACCOUNT_EMAIL=
+GOOGLE_SERVICE_ACCOUNT_PRIVATE_KEY=
+GOOGLE_SHEETS_SPREADSHEET_ID=
+
+# Comma-separated exact origins, without paths or wildcards.
+ALLOWED_ORIGINS=
+
+# Random value of at least 32 bytes, used to hash session tokens at rest.
+SESSION_SECRET=
+
+# Local tests only. A production build must refuse to start when this is true.
+ALLOW_TEST_AUTH=false

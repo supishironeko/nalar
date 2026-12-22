@@ -1,0 +1,25 @@
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+
+# Local configuration and secrets
+.env
+.env.*
+!.env.example
+!.env.pages
+*.local
+.dev.vars
+.dev.vars.*
+!.dev.vars.example
+wrangler.toml
+!wrangler.toml.example
+credentials/*.json
+*.pem
+*.key
+
+# Tool output
+.wrangler/
+playwright-report/
+test-results/
+*.log

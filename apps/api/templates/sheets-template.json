@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "description": "Synthetic header-only template for Paham.in Google Sheets sync. No personal data.",
+  "tabs": {
+    "Users": [
+      ["user_id", "created_at", "updated_at", "locale", "sync_consent_at", "schema_version"]
+    ],
+    "Progress": [
+      [
+        "user_id",
+        "module_id",
+        "content_version",
+        "completed_lesson_ids",
+        "best_score",
+        "passed_challenge_ids",
+        "bookmark",
+        "last_checkpoint",
+        "revision",
+        "updated_at"
+      ]
+    ]
+  }
+}
