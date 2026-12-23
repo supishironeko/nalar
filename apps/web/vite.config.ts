@@ -13,7 +13,7 @@ export default defineConfig(({ mode }) => {
 
   const base = env.VITE_BASE_PATH || '/';
   if (!/^\/(?:[A-Za-z0-9._-]+\/)*$/.test(base)) {
-    throw new Error('VITE_BASE_PATH must start and end with "/", for example /pahamin/');
+    throw new Error('VITE_BASE_PATH must start and end with "/", for example /nalar/');
   }
 
   return { base, envDir, plugins: [react()], build: { target: 'baseline-widely-available' } };

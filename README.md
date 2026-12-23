@@ -2,7 +2,7 @@
 
 **Navigasi Algoritma, Logika, Arsitektur, dan Rekayasa** — Laboratorium virtual Informatika. Pengguna mengubah input, menjalankan simulasi langkah demi langkah, lalu melihat apa yang berubah dan alasannya.
 
-🌐 **Web Live:** https://supishironeko.github.io/pahamin/
+🌐 **Web Live:** https://supishironeko.github.io/nalar/
 
 - 41 simulator di 6 bidang
 - Materi, tantangan, dan kuis dalam bahasa Indonesia dan Inggris
@@ -69,7 +69,7 @@ Semua nilai `VITE_*` bisa dibaca pengunjung. **Jangan pernah menaruh rahasia di 
 | `npm run lint` | Oxlint. Peringatan dianggap gagal |
 | `npm run typecheck` | Pemeriksaan TypeScript di semua paket |
 | `npm run build` | Typecheck, lalu build untuk path `/` |
-| `npm run build:pages` | Typecheck, lalu build untuk path `/pahamin/` |
+| `npm run build:pages` | Typecheck, lalu build untuk path `/nalar/` |
 | `npm run preview` | Melihat hasil `build` secara lokal |
 | `npm run check:bundle` | Gagal jika JavaScript awal beranda lebih dari 250 KiB gzip |
 | `npm run check:secrets` | Mencari rahasia dan alamat email di sumber dan hasil build |
@@ -155,9 +155,9 @@ Semua situs di `<akun>.github.io` berbagi penyimpanan browser yang sama. Pakai d
 
 ## Deploy ke GitHub Pages
 
-Situs memakai hash routing, jadi tautan langsung seperti `/pahamin/#/lab/F01` tetap bisa dimuat ulang.
+Situs memakai hash routing, jadi tautan langsung seperti `/nalar/#/lab/F01` tetap bisa dimuat ulang.
 
-1. Buat repo bernama `pahamin`, lalu push cabang `main`.
+1. Buat repo bernama `nalar`, lalu push cabang `main`.
 2. Buka **Settings → Pages**, lalu pilih **GitHub Actions** sebagai sumber.
 3. Buka **Settings → Secrets and variables → Actions → Variables**, lalu isi `PAGES_DEPLOY_ENABLED` dengan `true`.
 4. Untuk login, isi juga variabel `VITE_API_BASE_URL` dan `VITE_GOOGLE_CLIENT_ID`. Kosongkan untuk mode tamu saja.
@@ -165,7 +165,7 @@ Situs memakai hash routing, jadi tautan langsung seperti `/pahamin/#/lab/F01` te
 
 Workflow menjalankan semua pemeriksaan CI lebih dulu. Jika satu saja gagal, situs tidak terbit. Yang diunggah hanya `apps/web/dist`.
 
-Jika nama repo berbeda, ganti `/pahamin/` di `.env.pages`, `.github/workflows/ci.yml`, `.github/workflows/deploy-pages.yml`, dan `playwright.config.ts`. Untuk mengganti nama produk di situs yang terbit, tambahkan `VITE_APP_NAME` ke `.env.pages`.
+Jika nama repo berbeda, ganti `/nalar/` di `.env.pages`, `.github/workflows/ci.yml`, `.github/workflows/deploy-pages.yml`, dan `playwright.config.ts`. Untuk mengganti nama produk di situs yang terbit, tambahkan `VITE_APP_NAME` ke `.env.pages`.
 
 Backend dideploy terpisah. Langkahnya ada di [docs/GOOGLE_SETUP.md](docs/GOOGLE_SETUP.md).
 

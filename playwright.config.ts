@@ -2,7 +2,7 @@ import { defineConfig, devices } from '@playwright/test';
 
 const isCI = Boolean(process.env.CI);
 const port = 4173;
-const baseURL = `http://127.0.0.1:${port}/pahamin/`;
+const baseURL = `http://127.0.0.1:${port}/nalar/`;
 /** Set PW_CHANNEL=msedge or chrome to use an installed browser instead of downloading one. */
 const channel = process.env.PW_CHANNEL;
 

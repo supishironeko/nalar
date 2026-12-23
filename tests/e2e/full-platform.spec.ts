@@ -1,4 +1,4 @@
-// Wave 6 full-platform browser verification against the real Pages build on /pahamin/.
+// Wave 6 full-platform browser verification against the real Pages build on /nalar/.
 // Run `npm run build:pages` first. Screenshots go to test-results/visual/ (never committed).
 import { mkdirSync, readFileSync } from 'node:fs';
 import AxeBuilder from '@axe-core/playwright';
@@ -569,13 +569,13 @@ test.describe('visual, responsive and accessibility', () => {
 });
 
 // ---------------------------------------------------------------------------------------------
-test('built dist serves cleanly under /pahamin/ and survives HashRouter reloads', async ({ page, request, baseURL }) => {
-  expect(baseURL).toMatch(/\/pahamin\/$/);
+test('built dist serves cleanly under /nalar/ and survives HashRouter reloads', async ({ page, request, baseURL }) => {
+  expect(baseURL).toMatch(/\/nalar\/$/);
   const html = await (await request.get('./')).text();
   const assets = [...html.matchAll(/(?:src|href)="(\/[^"]+)"/g)].map((match) => match[1]!);
   expect(assets.length).toBeGreaterThan(0);
   for (const asset of assets) {
-    expect(asset.startsWith('/pahamin/assets/'), asset).toBe(true);
+    expect(asset.startsWith('/nalar/assets/'), asset).toBe(true);
     expect((await request.get(new URL(asset, baseURL).href)).status(), asset).toBe(200);
   }
 
@@ -583,7 +583,7 @@ test('built dist serves cleanly under /pahamin/ and survives HashRouter reloads'
   const outside: string[] = [];
   page.on('request', (req) => {
     const url = new URL(req.url());
-    if (url.origin === origin && !url.pathname.startsWith('/pahamin/')) outside.push(url.pathname);
+    if (url.origin === origin && !url.pathname.startsWith('/nalar/')) outside.push(url.pathname);
   });
 
   for (const [route, heading] of [

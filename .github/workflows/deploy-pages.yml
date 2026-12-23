@@ -35,7 +35,7 @@ jobs:
       - run: npm ci --ignore-scripts
       - run: npm run build:pages
         env:
-          VITE_BASE_PATH: /pahamin/
+          VITE_BASE_PATH: /nalar/
           # Public values, set as repository variables. Never use secrets.* here.
           VITE_API_BASE_URL: ${{ vars.VITE_API_BASE_URL }}
           VITE_GOOGLE_CLIENT_ID: ${{ vars.VITE_GOOGLE_CLIENT_ID }}
