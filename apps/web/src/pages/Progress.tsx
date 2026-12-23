@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { STORAGE_LIMITS } from '@pahamin/contracts';
 import { useApp } from '../context/AppContext';
+import { PageGuide } from '../guide/Guide';
 import { available, Continue, meta, Modal, StatusChip, useLabels } from '../ui';
 
 export function Reset() {
@@ -71,6 +72,7 @@ export default function Progress() {
   return (
     <>
       <h1>{t('Progres saya', 'My progress')}</h1>
+      <PageGuide page="progress" />
       <Continue />
       <div className="sections enter">
         <section className="card">

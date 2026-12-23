@@ -67,6 +67,8 @@ function useModel() {
   const [session, setSession] = useState<GoogleAuthResponse | null>(null);
   const [guest, setGuest] = useState(readGuestChoice);
   const [notice, notify] = useState('');
+  /** The server session ran out. The lab stays open and only sync waits for a new sign-in. */
+  const [stale, setStale] = useState(false);
   const [sync, setSync] = useState<SyncState>('local_only');
   const [conflict, setConflict] = useState<Conflict | null>(null);
   const [generation, markDirty] = useState(0);
@@ -147,15 +149,29 @@ function useModel() {
       if (account.current !== session) return;
       setBundle(next);
       if (dirty && session?.user.syncConsentAt) {
-        setSync('pending');
+        setSync(stale ? 'needs_login' : 'pending');
         markDirty((n) => n + 1);
       }
       if (!dirty) setSync('local_only');
     });
   }
-  function connect(next: GoogleAuthResponse | null, expired = false, includeGuest = false) {
+  function expireSession() {
+    setStale(true);
+    setConflict(null);
+    if (session?.user.syncConsentAt) setSync('needs_login');
+  }
+  function connect(next: GoogleAuthResponse | null, includeGuest = false) {
     account.current = next;
     setConflict(null);
+    setStale(false);
+    if (!next) {
+      // Leave at once. Queued work, such as a slow sync, must not keep the account on screen.
+      setSession(null);
+      setBundle(createEmptyBundle('guest', new Date().toISOString()));
+      setSync('local_only');
+      setPresentation(false);
+      chooseGuest(false);
+    }
     return enqueue(async (db) => {
       const namespace: StorageNamespace = next ? (('user:' + next.user.userId) as StorageNamespace) : 'guest';
       const loaded = await db.loadBundle(namespace);
@@ -167,22 +183,24 @@ function useModel() {
         );
         if (imported.ok) data = imported.bundle;
       }
+      if (account.current !== next) return;
       setCorrupt(loaded.recoveredFromCorrupt);
       setBundle(data);
-      setSession(next);
-      chooseGuest(false);
-      if (expired) notify(t('Sesi berakhir. Masuk lagi untuk melanjutkan.', 'Session expired. Sign in to continue.'));
-      setSync(expired ? 'needs_login' : next?.user.syncConsentAt ? 'pending' : 'local_only');
+      if (next) {
+        setSession(next);
+        chooseGuest(false);
+      }
+      setSync(next?.user.syncConsentAt ? 'pending' : 'local_only');
     });
   }
-  const expire = useEffectEvent(() => void connect(null, true));
+  const expire = useEffectEvent(expireSession);
   useEffect(() => {
     if (!session) return;
     const timer = setTimeout(() => expire(), Math.max(0, Date.parse(session.expiresAt) - Date.now()));
     return () => clearTimeout(timer);
   }, [session]);
   function synchronize(resolution?: ConflictResolution) {
-    if (!session?.user.syncConsentAt || busy) return;
+    if (!session?.user.syncConsentAt || busy || stale) return;
     if (resolution?.strategy === 'cancel') {
       setConflict(null);
       setSync('local_only');
@@ -216,7 +234,7 @@ function useModel() {
       const cloud = conflict ?? (await client.pull(ns, session.sessionToken));
       if (account.current !== session) return;
       if ('state' in cloud) {
-        if (cloud.state === 'needs_login') void connect(null, true);
+        if (cloud.state === 'needs_login') expireSession();
         else setSync('failed');
         return;
       }
@@ -247,7 +265,7 @@ function useModel() {
       const outcome = await client.push(ns, session.sessionToken);
       if (account.current !== session) return;
       if (outcome.state === 'needs_login') {
-        void connect(null, true);
+        expireSession();
         return;
       }
       if (outcome.state === 'conflict')
@@ -302,10 +320,14 @@ function useModel() {
     announcement,
     announce,
     session,
+    stale,
     limited,
     gated,
     unlocked,
-    enterAsGuest: () => chooseGuest(true),
+    enterAsGuest: () => {
+      notify('');
+      chooseGuest(true);
+    },
     requestLogin: () => chooseGuest(false),
     notice,
     notify,

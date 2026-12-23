@@ -6,6 +6,7 @@ import { AppProvider, useApp } from './context/AppContext';
 import { appConfig } from './config';
 import { useSignOut } from './auth';
 import Gate from './Gate';
+import { IdleGuard } from './IdleGuard';
 import { Emblem, FULL_NAME, useSpotlight } from './brand';
 import { Modal, NotFound } from './ui';
 import { loginEnabled } from './access';
@@ -74,7 +75,7 @@ function Glossary() {
 }
 function Shell() {
   const { locale, t, preferences, glossary, setGlossary, dark, degraded, download, corrupt, sync } = useApp();
-  const { gated, session, busy, requestLogin } = useApp();
+  const { gated, session, requestLogin } = useApp();
   const signOut = useSignOut();
   useSpotlight();
   const [open, setOpen] = useState(false);
@@ -149,7 +150,7 @@ function Shell() {
             </button>
             {loginEnabled &&
               (session ? (
-                <button disabled={busy} onClick={signOut} aria-label={t('Keluar', 'Sign out')}>
+                <button onClick={() => void signOut()} aria-label={t('Keluar', 'Sign out')}>
                   <LogOut />
                   <span className="wide">{t('Keluar', 'Sign out')}</span>
                 </button>
@@ -222,6 +223,7 @@ function Shell() {
         <span lang="id">{FULL_NAME}</span>
       </footer>
       {glossary && <Glossary />}
+      <IdleGuard />
     </>
   );
 }

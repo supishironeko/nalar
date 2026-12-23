@@ -141,6 +141,7 @@ Alur login:
 2. Berikan `nonce` ke Google Identity Services.
 3. Kirim `challengeId` dan `credential` ke `/auth/google`. Server memeriksa tanda tangan, issuer, audience, waktu kedaluwarsa, dan nonce, lalu menghanguskan challenge.
 4. Simpan `sessionToken` hanya di memori dan kirim lewat header `Authorization: Bearer`. Setelah halaman dimuat ulang, pengguna masuk lagi.
+5. Setelah 10 menit tanpa aktivitas, klien menutup akun lalu memanggil `/auth/logout`. Jika token habis saat pengguna masih aktif, status menjadi `needs_login` dan lab tetap terbuka.
 
 Hapus akun memakai challenge baru dengan `purpose: 'delete_account'` dan login Google baru. `syncConsent: false` tetap membuat sesi, tetapi tidak membuat baris di spreadsheet.
 

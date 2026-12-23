@@ -84,6 +84,7 @@ export function GoogleButton({
         nonce,
         callback: async ({ credential }) => {
           if (!active) return;
+          clearTimeout(renew); // A new challenge now would drop the sign-in that is in progress.
           try {
             if (remove && session) {
               const result = await request<DeleteAccountResponse>(
@@ -105,7 +106,6 @@ export function GoogleButton({
               if (!active || !auth.sessionToken || !auth.user.userId) return;
               await actions().connect(
                 { ...auth, user: { ...auth.user, syncConsentAt: consent ? auth.user.syncConsentAt : null } },
-                false,
                 includeGuest,
               );
               actions().finished();
@@ -148,19 +148,20 @@ export function GoogleButton({
   );
 }
 export function useSignOut() {
-  const { t, session, connect, notify } = useApp();
-  return async () => {
-    let revoked = true;
-    try {
-      await request('logout', undefined, session?.sessionToken);
-    } catch {
-      revoked = false;
-    }
-    await connect(null);
-    notify(
-      revoked
-        ? t('Anda sudah keluar.', 'You are signed out.')
-        : t('Keluar lokal. Pencabutan sesi server gagal.', 'Signed out locally. Server revocation failed.'),
-    );
+  const { t, session, stale, connect, notify } = useApp();
+  /** Closes the account on this device first, then revokes it on the server, which may be slow or offline. */
+  return async (message?: string) => {
+    const revoked =
+      session && !stale
+        ? request('logout', undefined, session.sessionToken).then(
+            () => true,
+            () => false,
+          )
+        : Promise.resolve(true);
+    const closed = connect(null);
+    notify(message ?? t('Anda sudah keluar.', 'You are signed out.'));
+    await closed;
+    if (!(await revoked) && !message)
+      notify(t('Keluar lokal. Pencabutan sesi server gagal.', 'Signed out locally. Server revocation failed.'));
   };
 }

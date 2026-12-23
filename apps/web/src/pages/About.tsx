@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { useApp } from '../context/AppContext';
 import { appConfig } from '../config';
+import { PageGuide } from '../guide/Guide';
 import { ACRONYM, FULL_NAME } from '../brand';
 
 export default function About() {
@@ -8,6 +9,7 @@ export default function About() {
   return (
     <section className="reading">
       <h1>{t('Bantuan, privasi & tentang', 'Help, privacy & about')}</h1>
+      <PageGuide page="about" />
       <div className="card">
         <h2>{appConfig.productName}</h2>
         <p lang="id">{FULL_NAME}</p>
@@ -67,8 +69,8 @@ export default function About() {
         </p>
         <p>
           {t(
-            'Jika tersedia, Google memverifikasi identitas saat masuk. Dengan persetujuan, layanan pengelola menyinkronkan ID internal, bahasa, versi modul, pelajaran, tantangan, skor terbaik, penanda, posisi dan waktu ke Google Sheets milik pengelola. Email, kata sandi dan kode Anda tidak masuk ke Sheet. Tidak perlu akses Drive pribadi.',
-            'When available, Google verifies sign-in. With consent the operator syncs an internal ID, language, module versions, lessons, challenges, best scores, bookmarks, checkpoints and timestamps to the operator’s Google Sheet. No emails, passwords or code go to the sheet. Personal Drive access is unnecessary.',
+            'Jika tersedia, Google memverifikasi identitas saat masuk. Dengan persetujuan, layanan pengelola menyinkronkan ID internal, bahasa, versi modul, pelajaran, tantangan, skor terbaik, penanda, posisi dan waktu ke Google Sheets milik pengelola. Email, kata sandi dan kode Anda tidak masuk ke Sheet. Tidak perlu akses Drive pribadi. Akun keluar otomatis setelah 10 menit tanpa aktivitas.',
+            'When available, Google verifies sign-in. With consent the operator syncs an internal ID, language, module versions, lessons, challenges, best scores, bookmarks, checkpoints and timestamps to the operator’s Google Sheet. No emails, passwords or code go to the sheet. Personal Drive access is unnecessary. Accounts sign out after 10 minutes without activity.',
           )}
         </p>
         <p>

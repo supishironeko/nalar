@@ -77,6 +77,69 @@ test('guests keep their choice after a reload and stay limited', async ({ page }
   await expect(gate(page)).toBeVisible();
 });
 
+test('stays signed in while active past the one-hour token, then signs out after ten idle minutes', async ({
+  page,
+}) => {
+  await page.clock.install();
+  await page.goto('./#/lab/A02');
+  await page.getByRole('button', { name: 'Google test' }).click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Pencarian jalur');
+  for (let i = 0; i < 16; i++) {
+    await page.clock.runFor('05:00');
+    await page.mouse.move(200 + i * 5, 300);
+  }
+  await expect(page.getByRole('button', { name: 'Maju', exact: true })).toBeVisible();
+  await page.goto('./#/settings');
+  await expect(page.getByText(/Sesi server sudah berakhir/)).toBeVisible();
+
+  await page.clock.runFor('09:05');
+  await expect(page.getByRole('alert')).toContainText('Masih di sini?');
+  await page.screenshot({ path: `${SHOTS}/login-idle-warning.png` });
+  await page.getByRole('button', { name: 'Saya masih di sini' }).click();
+  await expect(page.getByRole('alert')).toHaveCount(0);
+  await page.clock.runFor('09:30');
+  await expect(gate(page)).toHaveCount(0);
+  await page.clock.runFor('00:35');
+  await expect(gate(page)).toBeVisible();
+  await expect(page.getByText(/keluar otomatis setelah 10 menit/)).toBeVisible();
+
+  // A new sign-in starts from zero.
+  await page.getByRole('button', { name: 'Google test' }).click();
+  await expect(gate(page)).toHaveCount(0);
+  await page.clock.runFor('05:00');
+  await expect(gate(page)).toHaveCount(0);
+});
+
+test('every menu and lab explains its inputs', async ({ page }) => {
+  test.setTimeout(90_000);
+  await page.goto('./');
+  await page.getByRole('button', { name: 'Google test' }).click();
+  await expect(page.getByRole('button', { name: 'Coba satu langkah' })).toBeVisible();
+  for (const [name, route] of [
+    ['home', '/'],
+    ['explore', '/explore'],
+    ['paths', '/paths'],
+    ['challenges', '/challenges'],
+    ['progress', '/progress'],
+    ['settings', '/settings'],
+    ['about', '/about'],
+  ] as const) {
+    // Change the hash only: a reload would end the in-memory session.
+    await page.evaluate((to) => (location.hash = to), route);
+    const guide = page.locator('details.guide');
+    await expect(guide).toHaveCount(1);
+    await guide.locator('summary').click();
+    await expect(page.getByRole('heading', { name: 'Langkahnya' })).toBeVisible();
+    await check(page, `guide-${name}`);
+  }
+  await page.setViewportSize({ width: 360, height: 800 });
+  await page.evaluate(() => (location.hash = '/lab/F01'));
+  await page.getByRole('button', { name: 'Harus isi apa? Buka panduan' }).click();
+  await expect(page.getByRole('heading', { name: 'Coba ini dulu' })).toBeVisible();
+  await page.getByText('Arti tombol ikon').click();
+  await check(page, 'guide-lab-360');
+});
+
 for (const [width, height] of [
   [360, 800],
   [768, 1024],

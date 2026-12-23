@@ -5,6 +5,7 @@ import {
   ArrowRight,
   Bookmark,
   BookOpenText,
+  CircleHelp,
   PanelRight,
   Pause,
   Play,
@@ -30,6 +31,7 @@ import type { GitState, GitAction } from '@pahamin/modules/f01';
 import { createSimulationSession, createPlaybackController } from '@pahamin/engine';
 import { useApp } from '../context/AppContext';
 import { available, Locked, meta, Modal, NotFound, StatusChip } from '../ui';
+import { LabGuide } from '../guide/LabGuide';
 import { Lessons, Exercises, Quiz } from './Learning';
 
 const GitVisualizerRenderer = lazy(() => import('../renderers/GitVisualizerRenderer'));
@@ -93,6 +95,7 @@ function Workspace({ sim, content: c }: AnyLab) {
   const [query, setQuery] = useSearchParams();
   const tabs = {
     experiment: t('Eksperimen', 'Experiment'),
+    guide: t('Panduan', 'Guide'),
     lessons: t('Materi', 'Lessons'),
     challenges: t('Latihan', 'Exercises'),
     quiz: t('Kuis', 'Quiz'),
@@ -224,6 +227,11 @@ function Workspace({ sim, content: c }: AnyLab) {
     setQuery({ preset: id, tab: 'experiment' });
     fold(false);
   }
+  function openTab(key: string) {
+    const next = new URLSearchParams(query);
+    next.set('tab', key);
+    setQuery(next);
+  }
   function sharePreset() {
     const params = sim.serializeParams?.(snap.initialState);
     const sharedPresetId =
@@ -348,18 +356,14 @@ function Workspace({ sim, content: c }: AnyLab) {
           <button
             key={key}
             aria-pressed={key === tab}
-            onClick={() => {
-              const next = new URLSearchParams(query);
-              next.set('tab', key);
-              setQuery(next);
-            }}
+            onClick={() => openTab(key)}
           >
             {title}
           </button>
         ))}
       </div>
       <div className="notes">
-        <div hidden={tab === 'lessons' || tab === 'challenges' || tab === 'quiz'}>
+        <div hidden={tab !== 'experiment'}>
           <div className="eyebrow">
             {manual
               ? t('Eksplorasi bebas', 'Free exploration')
@@ -377,6 +381,12 @@ function Workspace({ sim, content: c }: AnyLab) {
           )}
           {command && <code>$ {command}</code>}
           <p>{step ? message(step.explanationKey, step.params) : message(preset.descriptionKey)}</p>
+          {!step && (
+            <button onClick={() => openTab('guide')}>
+              <CircleHelp />
+              {t('Harus isi apa? Buka panduan', 'What do I enter? Open the guide')}
+            </button>
+          )}
           {codeLine !== undefined && codeLine >= 0 && (
             <code className="phase">{c.pseudocode?.[codeLine]?.split('#')[0]}</code>
           )}
@@ -422,6 +432,7 @@ function Workspace({ sim, content: c }: AnyLab) {
             </>
           )}
         </div>
+        {tab === 'guide' && <LabGuide content={c} />}
         <div hidden={tab !== 'lessons'}>
           <Lessons content={c} start={start} />
         </div>

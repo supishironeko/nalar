@@ -11,7 +11,7 @@
 
 > **In English:** NALAR (*Navigasi Algoritma, Logika, Arsitektur, dan Rekayasa*) is a virtual computer science lab with 41 deterministic, step-by-step simulators in Indonesian and English. It runs in the browser and works without an account. Quick start: Node 22.18 or newer, `npm ci --ignore-scripts`, then `npm run dev`. Command names and code are in English, and the rest of this guide is in Indonesian.
 
-**Status:** siap lokal & mode tamu (`READY_GUEST`, 41/41 modul `PASS`). Login Google, sinkronisasi Sheets, dan situs publik menunggu konfigurasi (`BLOCKED_EXTERNAL`). Lihat [docs/STATUS.md](docs/STATUS.md).
+**Status:** situs publik dan API sudah aktif, 41/41 modul `PASS`. Login dengan akun Google nyata masih perlu diuji pemilik. Lihat [docs/STATUS.md](docs/STATUS.md).
 
 | Bidang | Modul | Contoh |
 |---|---|---|
@@ -118,7 +118,8 @@ Jumlah modul dikunci di 41, jadi ID baru perlu disetujui dulu. Contoh di bawah m
 5. **Konten.** Buat `packages/content/src/a08.ts` dalam dua bahasa. Minimal ada demo, satu tantangan `concept`, satu tantangan `application`, dan 3 soal dengan 4 opsi. Tantangan `application` tidak boleh lulus sebelum pengguna melakukan aksi.
 6. **Renderer.** Tambahkan tampilan ke file bidangnya di `apps/web/src/renderers`, misalnya `DomainARenderers.tsx`. Sediakan teks yang setara dan kontrol keyboard.
 7. **Registri.** Daftarkan simulator di `packages/modules/src/registry.ts` dan konten di `CONTENT_LOADERS` pada `packages/content/src/index.ts`. Pakai `import()` supaya modul baru diunduh saat dibuka. Tambahkan juga `exports` di kedua `package.json`.
-8. **Penerimaan.** Tambahkan baris di `docs/ACCEPTANCE.md`. Masukkan ID ke `RELEASED_MODULE_IDS` setelah barisnya `PASS`.
+8. **Panduan.** Tambahkan isian lab dan satu percobaan pertama di `apps/web/src/guide/labs.ts`. Uji angkanya di `guide.test.ts`.
+9. **Penerimaan.** Tambahkan baris di `docs/ACCEPTANCE.md`. Masukkan ID ke `RELEASED_MODULE_IDS` setelah barisnya `PASS`.
 
 Terakhir, jalankan `npm test`, `npm run lint`, `npm run typecheck`, `npm run build:pages`, dan `npm run check:bundle`.
 
@@ -126,6 +127,8 @@ Terakhir, jalankan `npm test`, `npm run lint`, `npm run typecheck`, `npm run bui
 
 ### Mode tamu
 
+- Jika login dikonfigurasi, layar masuk tampil lebih dulu. Tamu hanya bisa membuka 6 lab pemula beserta materinya (`GUEST_MODULES` di `apps/web/src/access.ts`). Tanpa konfigurasi login, semua lab terbuka.
+- Pembatasan ini ada di sisi browser. Kode sumbernya publik, jadi jangan pakai untuk melindungi rahasia.
 - Progres disimpan di IndexedDB pada perangkat, bukan di server.
 - Jika IndexedDB tidak tersedia, aplikasi memakai memori dan menampilkan peringatan. Progres itu hilang saat tab ditutup.
 - Ekspor dan impor JSON ada di halaman Progres. Batas impor 1 MiB, dan file yang rusak ditolak.
@@ -136,6 +139,8 @@ Terakhir, jalankan `npm test`, `npm run lint`, `npm run typecheck`, `npm run bui
 Fitur ini opsional dan hanya muncul jika backend serta client ID sudah diatur. Panduannya ada di [docs/GOOGLE_SETUP.md](docs/GOOGLE_SETUP.md).
 
 - Token sesi hanya ada di memori halaman, jadi pengguna masuk lagi setelah memuat ulang.
+- Akun keluar otomatis setelah 10 menit tanpa aktivitas, dengan peringatan di menit terakhir (`apps/web/src/IdleGuard.tsx`).
+- Token server berlaku 1 jam. Pengguna yang masih aktif tetap di dalam lab. Hanya sinkronisasi yang meminta masuk lagi.
 - Progres tamu dan progres akun disimpan terpisah. Penggabungan selalu meminta pilihan pengguna.
 - Progres dikirim ke Sheets hanya setelah pengguna setuju.
 

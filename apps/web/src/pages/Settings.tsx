@@ -5,11 +5,12 @@ import { computeMergePreview } from '@pahamin/storage';
 import { useApp } from '../context/AppContext';
 import { loginEnabled } from '../access';
 import { GoogleButton, useSignOut } from '../auth';
+import { PageGuide } from '../guide/Guide';
 import { Modal } from '../ui';
 import { Reset } from './Progress';
 
 export default function Settings() {
-  const { t, prefs, preferences, degraded, bundle, conflict, sync, synchronize, busy, session, notice, notify, requestLogin } =
+  const { t, prefs, preferences, degraded, bundle, conflict, sync, synchronize, busy, session, stale, notice, notify, requestLogin } =
     useApp();
   const signOut = useSignOut();
   const [removing, remove] = useState(false);
@@ -26,6 +27,7 @@ export default function Settings() {
   return (
     <section className="reading">
       <h1>{t('Masuk & pengaturan', 'Sign in & settings')}</h1>
+      <PageGuide page="settings" />
       <div className="card">
         <h2>{t('Penyimpanan', 'Storage')}</h2>
         <p>
@@ -54,16 +56,31 @@ export default function Settings() {
                 'Signed in with Google. This session lasts only in this tab.',
               )}
             </p>
+            {stale && !removing && (
+              <>
+                <p>
+                  {t(
+                    'Sesi server sudah berakhir. Lab tetap terbuka dan progres tersimpan di perangkat. Masuk lagi untuk menyinkronkan.',
+                    'The server session has ended. Labs stay open and progress is saved on this device. Sign in again to sync.',
+                  )}
+                </p>
+                <GoogleButton
+                  consent={!!session.user.syncConsentAt}
+                  includeGuest={false}
+                  finished={() => notify('')}
+                />
+              </>
+            )}
             <div className="row">
-              {session.user.syncConsentAt && (
+              {session.user.syncConsentAt && !stale && (
                 <button disabled={busy} onClick={() => synchronize()}>
                   {t('Sinkronkan sekarang', 'Sync now')}
                 </button>
               )}
-              <button disabled={busy} onClick={signOut}>
+              <button onClick={() => void signOut()}>
                 {t('Keluar', 'Sign out')}
               </button>
-              <button className="error" disabled={busy} onClick={() => remove(true)}>
+              <button className="error" disabled={busy || stale} onClick={() => remove(true)}>
                 {t('Hapus akun cloud', 'Delete cloud account')}
               </button>
             </div>

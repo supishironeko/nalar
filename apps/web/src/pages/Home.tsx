@@ -24,6 +24,7 @@ import { DOMAIN_NAMES, LEARNING_PATHS } from '@pahamin/contracts';
 import { f01Simulator, getHeadFiles, type GitState } from '@pahamin/modules/f01';
 import { useApp } from '../context/AppContext';
 import { FullName } from '../brand';
+import { PageGuide } from '../guide/Guide';
 import { Continue, GuestBar, catalog, meta, useLabels } from '../ui';
 
 const preset = f01Simulator.presets.find((item) => item.id === 'abc-staging')!;
@@ -168,6 +169,7 @@ export default function Home() {
           </div>
         </section>
       </div>
+      <PageGuide page="home" />
       <GuestBar />
       <Continue />
       <dl className="stats">

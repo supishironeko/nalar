@@ -91,8 +91,8 @@ export default function Gate() {
           <GoogleButton consent={consent} includeGuest={includeGuest} finished={() => notify('')} />
           <small>
             {t(
-              'Sesi hanya aktif di tab ini. Setelah dimuat ulang atau satu jam, masuk lagi.',
-              'The session lasts in this tab only. Sign in again after a reload or one hour.',
+              'Sesi hanya aktif di tab ini. Setelah dimuat ulang atau 10 menit tanpa aktivitas, masuk lagi.',
+              'The session lasts in this tab only. Sign in again after a reload or 10 idle minutes.',
             )}
           </small>
           <div className="or">{t('atau', 'or')}</div>

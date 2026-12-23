@@ -5,6 +5,7 @@ import { DOMAIN_NAMES, LEARNING_PATHS, PATH_MESSAGES, type ModuleContent } from 
 import { CONTENT_LOADERS } from '@pahamin/content';
 import { available, catalog, GuestBar, LockChip, Locked, meta, StatusChip, useLabels } from '../ui';
 import { useApp } from '../context/AppContext';
+import { PageGuide } from '../guide/Guide';
 
 function Filters({ short = false }: { short?: boolean }) {
   const { t, locale } = useApp();
@@ -101,6 +102,7 @@ export default function Explore() {
   return (
     <>
       <h1>{t('Jelajahi modul', 'Explore modules')}</h1>
+      <PageGuide page="explore" />
       <GuestBar />
       <Filters />
       <p aria-live="polite" className="count num">
@@ -152,6 +154,7 @@ export function Paths() {
           )}
         </p>
       </div>
+      <PageGuide page="paths" />
       <GuestBar />
       <div className="paths enter">
         {LEARNING_PATHS.map((p) => {
@@ -220,13 +223,20 @@ export function Challenges() {
       .then(setContents)
       .catch(() => setFailed(true));
   }, [limited]);
-  if (limited) return <Locked title={t('Tantangan', 'Challenges')} />;
+  if (limited)
+    return (
+      <>
+        <Locked title={t('Tantangan', 'Challenges')} />
+        <PageGuide page="challenges" />
+      </>
+    );
   const items = contents
     ?.flatMap((c) => c.challenges.map((ch) => ({ ch, id: c.moduleId })))
     .filter(({ id, ch }) => matches('domain', meta(id).domain) && matches('difficulty', ch.difficulty));
   return (
     <>
       <h1>{t('Tantangan', 'Challenges')}</h1>
+      <PageGuide page="challenges" />
       <Filters short />
       {failed ? (
         <button onClick={() => location.reload()}>

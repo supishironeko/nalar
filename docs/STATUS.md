@@ -2,6 +2,12 @@
 
 Diperbarui: 2026-12-22. Gelombang aktif: 6 selesai untuk lingkup lokal & mode tamu; bagian eksternal menunggu kredensial pemilik (`BLOCKED_EXTERNAL`).
 
+## Pembaruan 2026-12-23
+
+- Situs publik aktif di https://supishironeko.github.io/nalar/ dan API menjawab `/health`. Baris `BLOCKED_EXTERNAL` di bawah adalah catatan 2026-12-22.
+- Ditambahkan: layar masuk, akses tamu terbatas (6 lab), keluar otomatis setelah 10 menit diam, dan panduan di 7 menu serta 41 lab.
+- Belum diuji: login dengan akun Google nyata dari ujung ke ujung. Tes memakai Google dan API tiruan.
+
 ## Keputusan per bagian
 
 | Bagian | Status | Alasan |
