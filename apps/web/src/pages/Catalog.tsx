@@ -1,9 +1,9 @@
 import { useEffect, useState, type CSSProperties } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { ArrowRight, Check, RotateCcw } from 'lucide-react';
+import { ArrowRight, Check, LockKeyhole, RotateCcw } from 'lucide-react';
 import { DOMAIN_NAMES, LEARNING_PATHS, PATH_MESSAGES, type ModuleContent } from '@pahamin/contracts';
 import { CONTENT_LOADERS } from '@pahamin/content';
-import { available, catalog, meta, StatusChip, useLabels } from '../ui';
+import { available, catalog, GuestBar, LockChip, Locked, meta, StatusChip, useLabels } from '../ui';
 import { useApp } from '../context/AppContext';
 
 function Filters({ short = false }: { short?: boolean }) {
@@ -72,12 +72,14 @@ function useMatches() {
   return (key: string, value: string) => !params.get(key) || params.get(key) === value;
 }
 export default function Explore() {
-  const { t, locale } = useApp();
+  const { t, locale, unlocked } = useApp();
   const { levels, status } = useLabels();
   const [params] = useSearchParams();
   const matches = useMatches();
   const query = (params.get('q') ?? '').toLowerCase().trim().split(/\s+/);
-  const results = catalog.filter((m) => {
+  // Guests see the labs they can open first.
+  const ordered = [...catalog].sort((a, b) => Number(unlocked(b.id)) - Number(unlocked(a.id)));
+  const results = ordered.filter((m) => {
     const haystack = [
       m.id,
       m.slug,
@@ -99,6 +101,7 @@ export default function Explore() {
   return (
     <>
       <h1>{t('Jelajahi modul', 'Explore modules')}</h1>
+      <GuestBar />
       <Filters />
       <p aria-live="polite" className="count num">
         {results.length} / {catalog.length} {t('modul', 'modules')}
@@ -108,7 +111,9 @@ export default function Explore() {
           <article key={m.id} className="card hoverable" data-domain={m.domain} data-spot>
             <div className="row spread">
               <span className="chip code">{m.id}</span>
-              {available(m.id) ? (
+              {!unlocked(m.id) ? (
+                <LockChip />
+              ) : available(m.id) ? (
                 <StatusChip id={m.id} />
               ) : (
                 <span className="chip">{t('Segera hadir', 'Coming soon')}</span>
@@ -123,7 +128,8 @@ export default function Explore() {
             </small>
             {available(m.id) && (
               <Link className="row stretch foot" to={'/lab/' + m.id}>
-                {t('Buka lab', 'Open lab')} <span className="sr">{m.id}</span> <ArrowRight />
+                {unlocked(m.id) ? t('Buka lab', 'Open lab') : t('Masuk untuk membuka', 'Sign in to unlock')}{' '}
+                <span className="sr">{m.id}</span> <ArrowRight />
               </Link>
             )}
           </article>
@@ -133,7 +139,7 @@ export default function Explore() {
   );
 }
 export function Paths() {
-  const { t, locale } = useApp();
+  const { t, locale, unlocked } = useApp();
   const { status } = useLabels();
   return (
     <>
@@ -146,10 +152,11 @@ export function Paths() {
           )}
         </p>
       </div>
+      <GuestBar />
       <div className="paths enter">
         {LEARNING_PATHS.map((p) => {
           const done = p.moduleIds.filter((id) => status(id) === 'completed').length;
-          const next = p.moduleIds.find((id) => available(id) && status(id) !== 'completed');
+          const next = p.moduleIds.find((id) => available(id) && unlocked(id) && status(id) !== 'completed');
           return (
             <section className="card path" data-domain={p.id} key={p.id}>
               <div>
@@ -173,7 +180,7 @@ export function Paths() {
                     {t('Langkah berikutnya', 'Next step')} · {meta(next).title[locale]}
                   </Link>
                 ) : (
-                  done < p.moduleIds.length && (
+                  done < p.moduleIds.length && !p.moduleIds.some((id) => !unlocked(id)) && (
                     <small>{t('Modul berikutnya segera hadir', 'More modules coming soon')}</small>
                   )
                 )}
@@ -184,6 +191,7 @@ export function Paths() {
                     {available(id) ? (
                       <Link to={'/lab/' + id}>
                         {meta(id).title[locale]} · {id} {status(id) === 'completed' && <Check />}
+                        {!unlocked(id) && <LockKeyhole aria-label={t('Perlu masuk', 'Sign-in required')} />}
                       </Link>
                     ) : (
                       <>
@@ -201,16 +209,18 @@ export function Paths() {
   );
 }
 export function Challenges() {
-  const { t, locale, bundle } = useApp();
+  const { t, locale, bundle, limited } = useApp();
   const { levels } = useLabels();
   const [contents, setContents] = useState<ModuleContent[]>();
   const [failed, setFailed] = useState(false);
   const matches = useMatches();
   useEffect(() => {
+    if (limited) return;
     void Promise.all(catalog.filter((m) => available(m.id)).map((m) => CONTENT_LOADERS[m.id]!()))
       .then(setContents)
       .catch(() => setFailed(true));
-  }, []);
+  }, [limited]);
+  if (limited) return <Locked title={t('Tantangan', 'Challenges')} />;
   const items = contents
     ?.flatMap((c) => c.challenges.map((ch) => ({ ch, id: c.moduleId })))
     .filter(({ id, ch }) => matches('domain', meta(id).domain) && matches('difficulty', ch.difficulty));

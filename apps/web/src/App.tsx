@@ -1,11 +1,14 @@
 import { Component, lazy, Suspense, useEffect, useState, type ReactNode } from 'react';
 import { HashRouter, Link, NavLink, Route, Routes, useLocation } from 'react-router-dom';
-import { Menu, BookOpenText, Moon, Sun, WifiOff, Download, X } from 'lucide-react';
+import { Menu, BookOpenText, LogIn, LogOut, Moon, Sun, WifiOff, Download, X } from 'lucide-react';
 import { GLOBAL_GLOSSARY } from '@pahamin/content';
 import { AppProvider, useApp } from './context/AppContext';
 import { appConfig } from './config';
+import { useSignOut } from './auth';
+import Gate from './Gate';
 import { Emblem, FULL_NAME, useSpotlight } from './brand';
 import { Modal, NotFound } from './ui';
+import { loginEnabled } from './access';
 import Home from './pages/Home';
 import './styles/index.css';
 
@@ -71,6 +74,8 @@ function Glossary() {
 }
 function Shell() {
   const { locale, t, preferences, glossary, setGlossary, dark, degraded, download, corrupt, sync } = useApp();
+  const { gated, session, busy, requestLogin } = useApp();
+  const signOut = useSignOut();
   useSpotlight();
   const [open, setOpen] = useState(false);
   const [offline, setOffline] = useState(!navigator.onLine);
@@ -86,7 +91,7 @@ function Shell() {
   }, []);
   useEffect(() => {
     document.documentElement.scrollTop = 0;
-  }, [pathname]);
+  }, [pathname, gated]);
   const links = [
     ['/', t('Beranda', 'Home')],
     ['/explore', t('Jelajahi', 'Explore')],
@@ -96,6 +101,8 @@ function Shell() {
     ['/settings', t('Pengaturan', 'Settings')],
     ['/about', t('Tentang', 'About')],
   ] as const;
+  // About holds the privacy notes, so it stays readable before signing in.
+  if (gated && pathname !== '/about') return <Gate />;
   return (
     <>
       <a
@@ -140,6 +147,18 @@ function Shell() {
             >
               {dark ? <Sun /> : <Moon />}
             </button>
+            {loginEnabled &&
+              (session ? (
+                <button disabled={busy} onClick={signOut} aria-label={t('Keluar', 'Sign out')}>
+                  <LogOut />
+                  <span className="wide">{t('Keluar', 'Sign out')}</span>
+                </button>
+              ) : (
+                <button className="signin" onClick={requestLogin} aria-label={t('Masuk', 'Sign in')}>
+                  <LogIn />
+                  <span className="wide">{t('Masuk', 'Sign in')}</span>
+                </button>
+              ))}
             <button
               className="menu"
               aria-expanded={open}

@@ -1203,6 +1203,156 @@ dialog input {
   margin: 0.85rem 0;
 }
 
+/* ---------- 8b. Sign-in gate and guest limits ---------- */
+main.gate {
+  width: 100%;
+  min-height: 100dvh;
+  padding: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+}
+.gatebrand {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--s5);
+  padding: clamp(1.5rem, 4cqi, 3.5rem);
+  background: var(--canvas);
+}
+.gatebrand .sky {
+  left: 0;
+  width: 100%;
+  margin: 0;
+  mask-image: none;
+}
+.gatebrand .dial {
+  left: 100%;
+}
+.gatebrand ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.gatebrand li {
+  margin: 0;
+  font: 600 clamp(2.2rem, 5.2cqi, 4.6rem) / 1.12 var(--display);
+  letter-spacing: -0.025em;
+}
+.gatebrand li::first-letter {
+  color: var(--warm);
+}
+.gatebrand p:not(.sr) {
+  margin: 0;
+  max-width: 40ch;
+  color: var(--muted);
+}
+.gateform {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--s4);
+  padding: 1rem 1rem var(--s5);
+}
+.gateform > .card {
+  width: min(100%, 28rem);
+  margin-block: auto;
+  padding: 1.75rem;
+}
+.gateform h1 {
+  font-size: 2rem;
+  margin: 0;
+}
+.gatenotice {
+  display: block;
+  margin: 0.5rem 0 0;
+  font-weight: 600;
+  color: var(--alert);
+}
+.gatenotice:empty {
+  display: none;
+}
+.perks {
+  list-style: none;
+  padding: 0;
+  margin: 1rem 0;
+}
+.perks li {
+  display: flex;
+  align-items: baseline;
+  gap: 0.6rem;
+}
+.perks svg {
+  color: var(--green);
+  translate: 0 0.15em;
+}
+label.consent {
+  display: flex;
+  align-items: flex-start;
+  font-size: 0.87rem;
+  font-weight: 400;
+  color: var(--muted);
+}
+/* Google's button is a light iframe. Without this a dark page paints a white box behind it. */
+.googlebutton {
+  color-scheme: light;
+  min-height: 2.9rem;
+  margin-bottom: 0.4rem;
+}
+.or {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  margin: 1.1rem 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+.or::before,
+.or::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--line);
+}
+.gateform .full {
+  margin-bottom: 0.6rem;
+}
+.utility .signin,
+.utility .signin:hover:not(:disabled) {
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+.guestbar {
+  background: var(--accent-soft);
+  border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent);
+  border-radius: var(--r-md);
+  padding: 0.7rem 0.8rem 0.7rem 1.1rem;
+  margin-bottom: var(--s4);
+}
+.guestbar > svg {
+  color: var(--accent);
+}
+.locked {
+  max-width: 34rem;
+  margin: var(--s6) auto;
+  display: grid;
+  justify-items: center;
+  gap: 0.8rem;
+  text-align: center;
+}
+.locked :is(h1, h2, p) {
+  margin: 0;
+}
+.locked p {
+  color: var(--muted);
+}
+.locked .tile {
+  --domain: var(--accent);
+  --domain-soft: var(--accent-soft);
+}
+
 /* ---------- 9. Motion. Text never fades: axe and slow devices would read it half-visible. ---------- */
 @keyframes flow {
   to {
@@ -1254,7 +1404,7 @@ dialog input {
 .enter > :nth-child(n + 6) { --i: 5; }
 
 /* ---------- 10. Compact layouts ---------- */
-@container shell (min-width: 84rem) {
+@container shell (min-width: 96rem) {
   .brand small {
     display: block;
   }
@@ -1305,6 +1455,22 @@ dialog input {
   .dial {
     display: none;
   }
+  main.gate {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+  }
+  .gatebrand {
+    gap: 0.9rem;
+    padding: 1.25rem;
+  }
+  .gatebrand ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 0.7rem;
+  }
+  .gatebrand li {
+    font-size: 1.15rem;
+  }
 }
 @container shell (max-width: 38rem) {
   .mast {
@@ -1324,7 +1490,7 @@ dialog input {
     gap: 0;
   }
   .utility button {
-    padding-inline: 0.5rem;
+    padding-inline: 0.36rem;
   }
   .card {
     padding: 1.1rem;

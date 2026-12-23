@@ -29,7 +29,7 @@ import { loadSimulator } from '@pahamin/modules';
 import type { GitState, GitAction } from '@pahamin/modules/f01';
 import { createSimulationSession, createPlaybackController } from '@pahamin/engine';
 import { useApp } from '../context/AppContext';
-import { available, meta, Modal, NotFound, StatusChip } from '../ui';
+import { available, Locked, meta, Modal, NotFound, StatusChip } from '../ui';
 import { Lessons, Exercises, Quiz } from './Learning';
 
 const GitVisualizerRenderer = lazy(() => import('../renderers/GitVisualizerRenderer'));
@@ -38,7 +38,7 @@ const DomainRendererHost = lazy(() => import('../renderers/DomainRendererHost'))
 type AnyLab = { sim: Simulator<unknown, unknown>; content: ModuleContent };
 export default function Lab() {
   const { moduleId } = useParams();
-  const { t, change, bundle } = useApp();
+  const { t, change, bundle, locale, unlocked } = useApp();
   const [lab, setLab] = useState<AnyLab>();
   const [failed, setFailed] = useState(false);
   const [attempt, retry] = useState(0);
@@ -47,8 +47,9 @@ export default function Lab() {
   );
   const [route] = useSearchParams();
   const valid = isModuleId(moduleId) && available(moduleId);
+  const open = valid && unlocked(moduleId);
   useEffect(() => {
-    if (!valid) return;
+    if (!open) return;
     let alive = true;
 
     void Promise.all([loadSimulator(moduleId), CONTENT_LOADERS[moduleId]!()])
@@ -64,8 +65,9 @@ export default function Lab() {
     return () => {
       alive = false;
     };
-  }, [moduleId, attempt, valid, bundle.namespace]);
+  }, [moduleId, attempt, open, bundle.namespace]);
   if (!valid) return <NotFound />;
+  if (!open) return <Locked title={meta(moduleId).title[locale]} />;
   if (failed)
     return (
       <button
@@ -87,7 +89,7 @@ export default function Lab() {
   );
 }
 function Workspace({ sim, content: c }: AnyLab) {
-  const { t, locale: l, presentation, setPresentation, setGlossary, change, bundle, announce } = useApp();
+  const { t, locale: l, presentation, setPresentation, setGlossary, change, bundle, announce, limited } = useApp();
   const [query, setQuery] = useSearchParams();
   const tabs = {
     experiment: t('Eksperimen', 'Experiment'),
@@ -424,7 +426,7 @@ function Workspace({ sim, content: c }: AnyLab) {
           <Lessons content={c} start={start} />
         </div>
         <div hidden={tab !== 'challenges'}>
-          <Exercises
+          {limited ? <Locked level="h2" title={tabs.challenges} /> : <Exercises
             key={challenge?.id}
             content={c}
             current={challenge}
@@ -433,10 +435,10 @@ function Workspace({ sim, content: c }: AnyLab) {
             feedback={feedback}
             explain={message}
             reset={reset}
-          />
+          />}
         </div>
         <div hidden={tab !== 'quiz'}>
-          <Quiz content={c} />
+          {limited ? <Locked level="h2" title={tabs.quiz} /> : <Quiz content={c} />}
         </div>
       </div>
     </aside>

@@ -61,8 +61,8 @@ export default function About() {
         <h2>{t('Data & privasi', 'Data & privacy')}</h2>
         <p>
           {t(
-            'Sebagai tamu, preferensi, riwayat dan progres tersimpan di IndexedDB perangkat jika tersedia. Isi berkas dan terminal hanya ada di memori praktikum. Ekspor JSON untuk cadangan.',
-            'Guest preferences, history and progress use device IndexedDB when available. File contents and commands stay in lab memory. Export JSON for a backup.',
+            'Tamu dapat membuka satu lab pemula per bidang. Lab lain, latihan dan kuis perlu akun Google. Sebagai tamu, preferensi, riwayat dan progres tersimpan di IndexedDB perangkat jika tersedia. Isi berkas dan terminal hanya ada di memori praktikum. Ekspor JSON untuk cadangan.',
+            'Guests can open one beginner lab per domain. Other labs, exercises and quizzes need a Google account. Guest preferences, history and progress use device IndexedDB when available. File contents and commands stay in lab memory. Export JSON for a backup.',
           )}
         </p>
         <p>

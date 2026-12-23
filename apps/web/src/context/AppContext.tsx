@@ -30,6 +30,7 @@ import {
   type ModuleId,
 } from '@pahamin/contracts';
 import { appConfig } from '../config';
+import { GUEST_MODULES, loginEnabled, readGuestChoice, saveGuestChoice } from '../access';
 import { Emblem, FULL_NAME } from '../brand';
 import { CONTENT_LOADERS } from '@pahamin/content';
 
@@ -64,6 +65,8 @@ function useModel() {
   const [glossary, setGlossary] = useState(false);
   const [announcement, announce] = useState('');
   const [session, setSession] = useState<GoogleAuthResponse | null>(null);
+  const [guest, setGuest] = useState(readGuestChoice);
+  const [notice, notify] = useState('');
   const [sync, setSync] = useState<SyncState>('local_only');
   const [conflict, setConflict] = useState<Conflict | null>(null);
   const [generation, markDirty] = useState(0);
@@ -72,6 +75,15 @@ function useModel() {
   const pending = useRef(Promise.resolve());
   const account = useRef(session);
   const locale = prefs.locale;
+  /** A visitor who has not signed in, on a build where signing in is possible. */
+  const limited = loginEnabled && !session;
+  const gated = limited && !guest;
+  const unlocked = (id: ModuleId) => !limited || GUEST_MODULES.includes(id);
+  function chooseGuest(next: boolean) {
+    saveGuestChoice(next);
+    setGuest(next);
+    notify('');
+  }
   const t = (id: string, en: string) => (locale === 'id' ? id : en);
   const [systemDark, setSystemDark] = useState(
     () => !!window.matchMedia?.('(prefers-color-scheme: dark)').matches,
@@ -158,6 +170,8 @@ function useModel() {
       setCorrupt(loaded.recoveredFromCorrupt);
       setBundle(data);
       setSession(next);
+      chooseGuest(false);
+      if (expired) notify(t('Sesi berakhir. Masuk lagi untuk melanjutkan.', 'Session expired. Sign in to continue.'));
       setSync(expired ? 'needs_login' : next?.user.syncConsentAt ? 'pending' : 'local_only');
     });
   }
@@ -288,6 +302,13 @@ function useModel() {
     announcement,
     announce,
     session,
+    limited,
+    gated,
+    unlocked,
+    enterAsGuest: () => chooseGuest(true),
+    requestLogin: () => chooseGuest(false),
+    notice,
+    notify,
     connect,
     sync,
     synchronize,
